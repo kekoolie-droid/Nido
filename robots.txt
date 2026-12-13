@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kekoolie-droid.github.io/Nido/sitemap.xml
