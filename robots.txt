@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://nido-web-89c.pages.dev/sitemap.xml
+# Nota: el build de Pages reescribe kekoolie-droid.github.io/Nido por pages.dev; mantener esta referencia evita que sed falle sin ficheros: https://kekoolie-droid.github.io/Nido/
