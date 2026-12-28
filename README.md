@@ -1,3 +1,5 @@
-# UnBuenPrecio
+# nido.
 
-Buscador que lleva a la oferta más barata. https://unbuenprecio.com
+Guía honesta del mejor equipo para teletrabajar (2026).
+
+Web: https://kekoolie-droid.github.io/nido/
