@@ -3,7 +3,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gadgetario · compara precios de lo que quieras</title>
 <meta name="description" content="Escribe lo que buscas y compara precios en Amazon, AliExpress, eBay y más tiendas en un clic.">
-<meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-font-smoothing:antialiased}
@@ -56,7 +55,7 @@ const S=[
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
 ["Google Shopping",0,(o)=>[["Ver el más barato",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
-["idealo",0,(o)=>[["Ver precios",`https://www.idealo.es/resultados.html?q=${o.p}`]],1],
+["idealo",0,(o)=>[["Ver el más barato",`https://www.idealo.es/resultados.html?q=${o.p}&sortKey=minPrice`]],1],
 ["PcComponentes",0,(o)=>[["Ver precios",`https://www.pccomponentes.com/buscar/?query=${o.p}`]],1],
 ["El Corte Inglés",0,(o)=>[["Ver precios",`https://www.elcorteingles.es/search-nwx/?s=${o.p}`]],0],
 ["MediaMarkt",0,(o)=>[["Ver precios",`https://www.mediamarkt.es/es/search.html?query=${o.p}`]],1]];
