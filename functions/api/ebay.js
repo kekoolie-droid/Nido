@@ -12,13 +12,13 @@ export async function onRequestGet({ request, env }) {
       body: "grant_type=client_credentials&scope=" + encodeURIComponent("https://api.ebay.com/oauth/api_scope"),
     }).then((r) => r.json());
     if (!t.access_token) return new Response('{"items":[]}', { status: 502, headers: { "content-type": "application/json" } });
-    const u = "https://api.ebay.com/buy/browse/v1/item_summary/search?limit=3&sort=price&filter=" + encodeURIComponent("buyingOptions:{FIXED_PRICE},conditionIds:{1000}") + "&q=" + encodeURIComponent(q);
+    const u = "https://api.ebay.com/buy/browse/v1/item_summary/search?limit=10&sort=price&filter=" + encodeURIComponent("buyingOptions:{FIXED_PRICE},conditionIds:{1000}") + "&q=" + encodeURIComponent(q);
     const d = await fetch(u, { headers: {
       authorization: "Bearer " + t.access_token,
       "X-EBAY-C-MARKETPLACE-ID": "EBAY_ES",
       "X-EBAY-C-ENDUSERCTX": "affiliateCampaignId=8534072,affiliateReferenceId=unbuenprecio",
     } }).then((r) => r.json());
-    const items = (d.itemSummaries || []).slice(0, 3).map((i) => ({ t: i.title, p: i.price && i.price.value, c: i.price && i.price.currency, u: i.itemWebUrl }));
+    const items = (d.itemSummaries || []).slice(0, 10).map((i) => ({ t: i.title, p: i.price && i.price.value, c: i.price && i.price.currency, u: i.itemWebUrl, i: i.image && i.image.imageUrl, s: i.shippingOptions && i.shippingOptions[0] && i.shippingOptions[0].shippingCost && i.shippingOptions[0].shippingCost.value }));
     return new Response(JSON.stringify({ items }), { headers: h });
   } catch (e) {
     return new Response('{"items":[]}', { status: 502, headers: { "content-type": "application/json" } });
