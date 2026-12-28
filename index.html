@@ -91,4 +91,4 @@ qi.addEventListener("input",()=>{clearTimeout(tm);const v=qi.value.trim();if(v.l
 document.getElementById("pop").addEventListener("click",e=>{const a=e.target.closest("a[data-q]");if(a){e.preventDefault();go(a.dataset.q,1)}});
 const ch=document.getElementById("ch");EX.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>go(x,1);ch.append(b)});
 if(location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)),0);
-</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "bfa2920cc54341dbacf874b263bb0215"}'></script></body></html>
+</script></body></html>
