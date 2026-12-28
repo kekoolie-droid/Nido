@@ -2,12 +2,12 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://nido-web-89c.pages.dev/">
-<meta property="og:title" content="Cazaprecios · compara precios de lo que quieras">
+<meta property="og:title" content="Pillaprecio · compara precios de lo que quieras">
 <meta property="og:description" content="Escribe lo que buscas y compara precios en Amazon, AliExpress, eBay y más tiendas en un clic.">
 <meta property="og:url" content="https://nido-web-89c.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<title>Cazaprecios · compara precios de lo que quieras</title>
+<title>Pillaprecio · compara precios de lo que quieras</title>
 <meta name="description" content="Escribe lo que buscas y compara precios en Amazon, AliExpress, eBay y más tiendas en un clic.">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -41,7 +41,7 @@ main{max-width:720px;margin:0 auto;padding:22px 12px 8px;scroll-margin-top:56px}
 @media(max-width:600px){.how{grid-template-columns:1fr}}
 footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;font-size:.78rem;color:#6e6e73;line-height:1.5}
 </style></head><body>
-<div class="bar"><div>Cazaprecios</div></div>
+<div class="bar"><div>Pillaprecio</div></div>
 <section class="hero"><h1>Busca lo que quieras.<br>Compara al instante.</h1><p>Escribe cualquier cosa, por ejemplo «correa para gato», y te llevamos a las mejores ofertas de cada tienda.</p>
 <form id="sf" role="search"><input id="q" type="search" placeholder="Producto, título, ISBN o modelo" aria-label="Buscar producto" autocomplete="off" list="dl"><datalist id="dl"></datalist><button>Comparar</button></form>
 <div class="opt"><label>Tipo <select id="ty"><option value="">Todo</option><option value="stripbooks">Libros</option><option value="electronics">Electrónica</option><option value="videogames">Videojuegos</option><option value="toys">Juguetes</option><option value="fashion">Moda</option></select></label><label>Precio desde <input id="mp" type="number" min="0" step="1" placeholder="€" inputmode="numeric"></label><label><input type="checkbox" id="ex"> Frase exacta</label></div>
@@ -63,7 +63,7 @@ const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
 ["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
 ["AliExpress",1,(o)=>[["Ver el más barato",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
-["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`]],0],
+["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=pillaprecio&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=pillaprecio&toolid=10001&mkevt=1`]],0],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
 ["Google Shopping",0,(o)=>[["Ver el más barato",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p${o.m?",mr:1,price:1,ppr_min:"+o.m:""}`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
