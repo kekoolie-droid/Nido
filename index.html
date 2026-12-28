@@ -62,7 +62,7 @@ const E=encodeURIComponent;
 const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
 ["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
-["AliExpress",1,(o)=>axk(o.t)&&!o.k?[["Ver ofertas",`https://s.click.aliexpress.com/e/${axk(o.t)}`]]:[["Ver el más barato",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`],["Más vendidos",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=total_tranpro_desc`]],1],
+["AliExpress",1,(o)=>[["Ver el más barato",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
 ["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`]],0],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
@@ -75,7 +75,7 @@ const r=document.getElementById("r"),qi=document.getElementById("q");
 function go(term,push){term=term.trim();if(!term)return;qi.value=term;const t=term.toLowerCase(),k=document.getElementById("ty").value,ex=document.getElementById("ex").checked&&term.split(/\s+/).length>1,bk=k==="stripbooks";
 const mv=parseInt(document.getElementById("mp").value,10),o={m:mv>0?mv:"",t,k,p:E(bk?term+" libro":term),x:E(ex?'"'+term+'"':term)};
 r.textContent="";const h=document.createElement("h2");h.textContent="«"+term+"»";const n=document.createElement("p");n.className="n";n.textContent="Pulsa el botón de cada tienda: abre sus resultados con el precio más bajo primero. Si salen accesorios baratos, pon «Precio desde» o elige un tipo; si salen pocos, revisa cómo está escrito.";r.append(h,n);const more=document.createElement("details");more.className="more";const sm=document.createElement("summary");sm.textContent="Otras tiendas";more.append(sm);
-S.forEach(s=>{if(s[3]===1&&bk||s[3]===2&&!bk)return;const aw=AW[s[0]],af=aw||(s[1]&&(s[0]!=="AliExpress"||(axk(t)&&!k)));const d=document.createElement("div");d.className="s";const b=document.createElement("b");b.textContent=s[0];
+S.forEach(s=>{if(s[3]===1&&bk||s[3]===2&&!bk)return;const aw=AW[s[0]],af=aw||s[1];const d=document.createElement("div");d.className="s";const b=document.createElement("b");b.textContent=s[0];
 if(af){const e=document.createElement("em");e.textContent="afiliado";b.append(e)}d.append(b);
 if(!af)d.classList.add("sec2");s[2](o).slice(0,1).forEach((l,i)=>{const a=document.createElement("a");a.textContent=l[0];a.href=aw?awl(aw,l[1]):l[1];a.target="_blank";a.rel=(af?"sponsored ":"")+"noopener";if(i===0)a.className="p";d.append(a)});(af?r:more).append(d)});if(more.children.length>1)r.append(more);
 if(push)history.replaceState(null,"","#"+E(term));r.scrollIntoView({behavior:"smooth",block:"start"})}
