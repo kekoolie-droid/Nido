@@ -17,6 +17,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Sego
 #q:focus{outline:3px solid #0071e3}
 #sf button{border:0;background:#0071e3;color:#fff;border-radius:99px;padding:0 24px;font:inherit;font-weight:600;cursor:pointer}
 #sf button:hover{background:#0077ed}
+.opt{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:.88rem;color:#d2d2d7}.opt select{background:#1d1d1f;color:#f5f5f7;border:1px solid #515154;border-radius:8px;padding:4px 8px;font:inherit}.opt input{accent-color:#0071e3}
 .ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .ch button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f5f5f7;border-radius:99px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer}
 .ch button:hover{background:rgba(255,255,255,.2)}
@@ -36,7 +37,8 @@ footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;fo
 </style></head><body>
 <div class="bar"><div>Gadgetario</div></div>
 <section class="hero"><h1>Busca lo que quieras.<br>Compara al instante.</h1><p>Escribe cualquier cosa, por ejemplo «correa para gato», y te llevamos a las mejores ofertas de cada tienda.</p>
-<form id="sf" role="search"><input id="q" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar producto" autocomplete="off"><button>Comparar</button></form>
+<form id="sf" role="search"><input id="q" type="search" placeholder="Producto, título, ISBN o modelo" aria-label="Buscar producto" autocomplete="off"><button>Comparar</button></form>
+<div class="opt"><label>Tipo <select id="ty"><option value="">Todo</option><option value="stripbooks">Libros</option><option value="electronics">Electrónica</option><option value="videogames">Videojuegos</option><option value="toys">Juguetes</option><option value="fashion">Moda</option></select></label><label><input type="checkbox" id="ex" checked> Frase exacta</label></div>
 <div class="ch" id="ch"></div></section>
 <main><section id="r" aria-live="polite"></section></main>
 <section class="how"><div><b>1. Escribe</b>Cualquier producto o capricho.</div><div><b>2. Elige tienda</b>Abrimos la búsqueda ya ordenada de más barato a más caro.</div><div><b>3. Compra donde más te convenga</b>Tú ves el precio real en cada tienda.</div></section>
@@ -46,22 +48,27 @@ const TAG="nido01e-21";
 const AX={"auriculares inalambricos": "_bNZGt2g4", "lampara escritorio led": "_bNK2futQ", "raton inalambrico": "_bNBvezCg", "auriculares con microfono": "_bMLu5bQk", "soporte portatil aluminio": "_bMe7orBq", "organizador escritorio madera": "_bMpVR5vw", "monitor curvo": "_bNPFJ4vO", "tira led habitacion": "_bNokGaQY", "calcetines divertidos": "_bMikleZI", "termo botella acero": "_bN2jHxxq", "macetas decorativas interior": "_bNLBURjm", "hervidor cuello de cisne": "_bNCOrbaU", "molinillo cafe manual": "_bMWjeaig", "cafetera de embolo": "_bNNAWwfw", "purificador de aire": "_bN3tBRHE", "manta sofa suave": "_bNYZrvU0"};
 const EX=["correa para gato","mini proyector","dron con cámara","fidget spinner","auriculares gaming","funda móvil"];
 const E=encodeURIComponent;
+const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
-["Amazon.es",1,q=>[["Más barato primero",`https://www.amazon.es/s?k=${q}&s=price-asc-rank&tag=${TAG}`],["Mejor valorados",`https://www.amazon.es/s?k=${q}&s=review-rank&tag=${TAG}`]]],
-["AliExpress",1,(q,t)=>AX[t]?[["Ver ofertas",`https://s.click.aliexpress.com/e/${AX[t]}`]]:[["Más barato primero",`https://es.aliexpress.com/wholesale?SearchText=${q}&SortType=price_asc`],["Más vendidos",`https://es.aliexpress.com/wholesale?SearchText=${q}&SortType=total_tranpro_desc`]]],
-["eBay",1,q=>[["Más barato primero",`https://www.ebay.es/sch/i.html?_nkw=${q}&_sop=15&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${q}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`]]],
-["Google Shopping",0,q=>[["Más barato primero",`https://www.google.es/search?tbm=shop&q=${q}&tbs=p_ord:p`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${q}`]]],
-["idealo",0,q=>[["Comparar precios",`https://www.idealo.es/resultados.html?q=${q}`]]],
-["PcComponentes",0,q=>[["Ver resultados",`https://www.pccomponentes.com/buscar/?query=${q}`]]],
-["El Corte Inglés",0,q=>[["Ver resultados",`https://www.elcorteingles.es/search-nwx/?s=${q}`]]],
-["MediaMarkt",0,q=>[["Ver resultados",`https://www.mediamarkt.es/es/search.html?query=${q}`]]]];
+["Amazon.es",1,(o)=>[["Más barato primero",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
+["AliExpress",1,(o)=>AX[o.t]&&!o.k?[["Ver ofertas",`https://s.click.aliexpress.com/e/${AX[o.t]}`]]:[["Más barato primero",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc`],["Más vendidos",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=total_tranpro_desc`]],1],
+["eBay",1,(o)=>[["Más barato primero",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`]],0],
+["Casa del Libro",0,(o)=>[["Ver resultados",`https://www.casadellibro.com/?query=${o.p}`]],2],
+["FNAC",0,(o)=>[["Ver resultados",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
+["Google Shopping",0,(o)=>[["Más barato primero",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
+["idealo",0,(o)=>[["Comparar precios",`https://www.idealo.es/resultados.html?q=${o.p}`]],1],
+["PcComponentes",0,(o)=>[["Ver resultados",`https://www.pccomponentes.com/buscar/?query=${o.p}`]],1],
+["El Corte Inglés",0,(o)=>[["Ver resultados",`https://www.elcorteingles.es/search-nwx/?s=${o.p}`]],0],
+["MediaMarkt",0,(o)=>[["Ver resultados",`https://www.mediamarkt.es/es/search.html?query=${o.p}`]],1]];
 const r=document.getElementById("r"),qi=document.getElementById("q");
-function go(term,push){term=term.trim();if(!term)return;qi.value=term;const t=term.toLowerCase(),q=E(term);
-r.textContent="";const h=document.createElement("h2");h.textContent="«"+term+"»";const n=document.createElement("p");n.className="n";n.textContent="Elige tienda: cada enlace abre su búsqueda, ordenada por precio cuando la tienda lo permite.";r.append(h,n);
-S.forEach(s=>{const af=s[1]&&(s[0]!=="AliExpress"||AX[t]);const d=document.createElement("div");d.className="s";const b=document.createElement("b");b.textContent=s[0];
+function go(term,push){term=term.trim();if(!term)return;qi.value=term;const t=term.toLowerCase(),k=document.getElementById("ty").value,ex=document.getElementById("ex").checked&&term.split(/\s+/).length>1,bk=k==="stripbooks";
+const o={t,k,p:E(bk?term+" libro":term),x:E(ex?'"'+term+'"':term)};
+r.textContent="";const h=document.createElement("h2");h.textContent="«"+term+"»";const n=document.createElement("p");n.className="n";n.textContent="Búsqueda"+(ex?" de frase exacta":"")+(k?" en "+document.getElementById("ty").selectedOptions[0].textContent:"")+". Si salen pocos resultados, quita «Frase exacta» o cambia el tipo.";r.append(h,n);
+S.forEach(s=>{if(s[3]===1&&bk||s[3]===2&&!bk)return;const af=s[1]&&(s[0]!=="AliExpress"||(AX[t]&&!k));const d=document.createElement("div");d.className="s";const b=document.createElement("b");b.textContent=s[0];
 if(af){const e=document.createElement("em");e.textContent="afiliado";b.append(e)}d.append(b);
-s[2](q,t).forEach((l,i)=>{const a=document.createElement("a");a.textContent=l[0];a.href=l[1];a.target="_blank";a.rel=(af?"sponsored ":"")+"noopener";if(i===0)a.className="p";d.append(a)});r.append(d)});
+s[2](o).forEach((l,i)=>{const a=document.createElement("a");a.textContent=l[0];a.href=l[1];a.target="_blank";a.rel=(af?"sponsored ":"")+"noopener";if(i===0)a.className="p";d.append(a)});r.append(d)});
 if(push)history.replaceState(null,"","#"+E(term));r.scrollIntoView({behavior:"smooth",block:"start"})}
+["ty","ex"].forEach(i=>document.getElementById(i).addEventListener("change",()=>qi.value.trim()&&go(qi.value,0)));
 document.getElementById("sf").addEventListener("submit",e=>{e.preventDefault();go(qi.value,1)});
 const ch=document.getElementById("ch");EX.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>go(x,1);ch.append(b)});
 if(location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)),0);
