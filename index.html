@@ -22,7 +22,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Sego
 #q:focus{outline:3px solid #0071e3}
 #sf button{border:0;background:#0071e3;color:#fff;border-radius:99px;padding:0 24px;font:inherit;font-weight:600;cursor:pointer}
 #sf button:hover{background:#0077ed}
-.opt{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:.88rem;color:#d2d2d7}.opt select{background:#1d1d1f;color:#f5f5f7;border:1px solid #515154;border-radius:8px;padding:4px 8px;font:inherit}.opt input{accent-color:#0071e3}
+.opt{display:flex;gap:18px;justify-content:center;margin-top:12px;font-size:.88rem;color:#d2d2d7}.opt select{background:#1d1d1f;color:#f5f5f7;border:1px solid #515154;border-radius:8px;padding:4px 8px;font:inherit}.opt input{accent-color:#0071e3}.opt #mp{width:64px;background:#1d1d1f;color:#f5f5f7;border:1px solid #515154;border-radius:8px;padding:4px 8px;font:inherit}
 .ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .ch button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f5f5f7;border-radius:99px;padding:7px 14px;font:inherit;font-size:.85rem;cursor:pointer}
 .ch button:hover{background:rgba(255,255,255,.2)}
@@ -35,6 +35,7 @@ main{max-width:720px;margin:0 auto;padding:22px 12px 8px;scroll-margin-top:56px}
 .s em{font-style:normal;font-size:.7rem;background:#e8f3ff;color:#0066cc;border-radius:99px;padding:2px 8px;margin-left:6px;font-weight:500}
 .s a{text-decoration:none;border-radius:99px;padding:12px 22px;font-size:1rem;font-weight:600;background:#f5f5f7;color:#0066cc;text-align:center}
 .s a.p{background:#0071e3;color:#fff}.s a:hover{filter:brightness(.95)}.s a:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
+.more{margin:14px 4px 0;color:#6e6e73;font-size:.85rem}.more summary{cursor:pointer;padding:6px 0}.more .s{background:#fafafa;border:1px solid #e8e8ed;padding:8px 12px;margin:6px 0}.more .s a{padding:7px 14px;font-size:.85rem;font-weight:500}.more .s b{font-size:.95rem;font-weight:500}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:720px;margin:10px auto;padding:0 12px}
 .how div{background:#fff;border-radius:18px;padding:16px;font-size:.9rem;color:#515154}.how b{display:block;color:#1d1d1f;font-size:1rem;margin-bottom:4px}
 @media(max-width:600px){.how{grid-template-columns:1fr}}
@@ -42,8 +43,8 @@ footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;fo
 </style></head><body>
 <div class="bar"><div>Cazaprecios</div></div>
 <section class="hero"><h1>Busca lo que quieras.<br>Compara al instante.</h1><p>Escribe cualquier cosa, por ejemplo «correa para gato», y te llevamos a las mejores ofertas de cada tienda.</p>
-<form id="sf" role="search"><input id="q" type="search" placeholder="Producto, título, ISBN o modelo" aria-label="Buscar producto" autocomplete="off"><button>Comparar</button></form>
-<div class="opt"><label>Tipo <select id="ty"><option value="">Todo</option><option value="stripbooks">Libros</option><option value="electronics">Electrónica</option><option value="videogames">Videojuegos</option><option value="toys">Juguetes</option><option value="fashion">Moda</option></select></label><label><input type="checkbox" id="ex" checked> Frase exacta</label></div>
+<form id="sf" role="search"><input id="q" type="search" placeholder="Producto, título, ISBN o modelo" aria-label="Buscar producto" autocomplete="off" list="dl"><datalist id="dl"></datalist><button>Comparar</button></form>
+<div class="opt"><label>Tipo <select id="ty"><option value="">Todo</option><option value="stripbooks">Libros</option><option value="electronics">Electrónica</option><option value="videogames">Videojuegos</option><option value="toys">Juguetes</option><option value="fashion">Moda</option></select></label><label>Precio desde <input id="mp" type="number" min="0" step="1" placeholder="€" inputmode="numeric"></label><label><input type="checkbox" id="ex"> Frase exacta</label></div>
 <div class="ch" id="ch"></div></section>
 <main><section id="r" aria-live="polite"></section></main>
 <section class="how"><div><b>1. Escribe</b>Cualquier producto o capricho.</div><div><b>2. Elige tienda</b>Abrimos la búsqueda ya ordenada de más barato a más caro.</div><div><b>3. Compra donde más te convenga</b>Tú ves el precio real en cada tienda.</div></section>
@@ -60,26 +61,28 @@ const EX=["correa para gato","mini proyector","dron con cámara","fidget spinner
 const E=encodeURIComponent;
 const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
-["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
-["AliExpress",1,(o)=>axk(o.t)&&!o.k?[["Ver ofertas",`https://s.click.aliexpress.com/e/${axk(o.t)}`]]:[["Ver el más barato",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc`],["Más vendidos",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=total_tranpro_desc`]],1],
-["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&toolid=10001&mkevt=1`]],0],
+["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
+["AliExpress",1,(o)=>axk(o.t)&&!o.k?[["Ver ofertas",`https://s.click.aliexpress.com/e/${axk(o.t)}`]]:[["Ver el más barato",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`],["Más vendidos",`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=total_tranpro_desc`]],1],
+["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=cazaprecios&toolid=10001&mkevt=1`]],0],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
-["Google Shopping",0,(o)=>[["Ver el más barato",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
+["Google Shopping",0,(o)=>[["Ver el más barato",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p${o.m?",mr:1,price:1,ppr_min:"+o.m:""}`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
 ["idealo",0,(o)=>[["Ver el más barato",`https://www.idealo.es/resultados.html?q=${o.p}&sortKey=minPrice`]],1],
 ["PcComponentes",0,(o)=>[["Ver precios",`https://www.pccomponentes.com/buscar/?query=${o.p}`]],1],
 ["El Corte Inglés",0,(o)=>[["Ver precios",`https://www.elcorteingles.es/search-nwx/?s=${o.p}`]],0],
 ["MediaMarkt",0,(o)=>[["Ver precios",`https://www.mediamarkt.es/es/search.html?query=${o.p}`]],1]];
 const r=document.getElementById("r"),qi=document.getElementById("q");
 function go(term,push){term=term.trim();if(!term)return;qi.value=term;const t=term.toLowerCase(),k=document.getElementById("ty").value,ex=document.getElementById("ex").checked&&term.split(/\s+/).length>1,bk=k==="stripbooks";
-const o={t,k,p:E(bk?term+" libro":term),x:E(ex?'"'+term+'"':term)};
-r.textContent="";const h=document.createElement("h2");h.textContent="«"+term+"»";const n=document.createElement("p");n.className="n";n.textContent="Pulsa el botón de cada tienda: te llevamos a sus resultados, con el precio más bajo primero. Si salen pocos, quita «Frase exacta» o cambia el tipo.";r.append(h,n);
+const mv=parseInt(document.getElementById("mp").value,10),o={m:mv>0?mv:"",t,k,p:E(bk?term+" libro":term),x:E(ex?'"'+term+'"':term)};
+r.textContent="";const h=document.createElement("h2");h.textContent="«"+term+"»";const n=document.createElement("p");n.className="n";n.textContent="Pulsa el botón de cada tienda: abre sus resultados con el precio más bajo primero. Si salen accesorios baratos, pon «Precio desde» o elige un tipo; si salen pocos, revisa cómo está escrito.";r.append(h,n);const more=document.createElement("details");more.className="more";const sm=document.createElement("summary");sm.textContent="Otras tiendas";more.append(sm);
 S.forEach(s=>{if(s[3]===1&&bk||s[3]===2&&!bk)return;const aw=AW[s[0]],af=aw||(s[1]&&(s[0]!=="AliExpress"||(axk(t)&&!k)));const d=document.createElement("div");d.className="s";const b=document.createElement("b");b.textContent=s[0];
 if(af){const e=document.createElement("em");e.textContent="afiliado";b.append(e)}d.append(b);
-s[2](o).slice(0,1).forEach((l,i)=>{const a=document.createElement("a");a.textContent=l[0];a.href=aw?awl(aw,l[1]):l[1];a.target="_blank";a.rel=(af?"sponsored ":"")+"noopener";if(i===0)a.className="p";d.append(a)});r.append(d)});
+if(!af)d.classList.add("sec2");s[2](o).slice(0,1).forEach((l,i)=>{const a=document.createElement("a");a.textContent=l[0];a.href=aw?awl(aw,l[1]):l[1];a.target="_blank";a.rel=(af?"sponsored ":"")+"noopener";if(i===0)a.className="p";d.append(a)});(af?r:more).append(d)});if(more.children.length>1)r.append(more);
 if(push)history.replaceState(null,"","#"+E(term));r.scrollIntoView({behavior:"smooth",block:"start"})}
-["ty","ex"].forEach(i=>document.getElementById(i).addEventListener("change",()=>qi.value.trim()&&go(qi.value,0)));
+["ty","ex","mp"].forEach(i=>document.getElementById(i).addEventListener("change",()=>qi.value.trim()&&go(qi.value,0)));
 document.getElementById("sf").addEventListener("submit",e=>{e.preventDefault();go(qi.value,1)});
+let sc=0,tm;const dl=document.getElementById("dl");
+qi.addEventListener("input",()=>{clearTimeout(tm);const v=qi.value.trim();if(v.length<3)return;tm=setTimeout(()=>{const n="cb"+(++sc);window[n]=d=>{dl.textContent="";(d[1]||[]).slice(0,7).forEach(x=>{const o=document.createElement("option");o.value=x[0];dl.append(o)});delete window[n]};const s=document.createElement("script");s.src="https://suggestqueries.google.com/complete/search?client=youtube&hl=es&q="+E(v)+"&jsonp="+n;s.onload=s.onerror=()=>s.remove();document.head.append(s)},250)});
 const ch=document.getElementById("ch");EX.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>go(x,1);ch.append(b)});
 if(location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)),0);
 </script></body></html>
