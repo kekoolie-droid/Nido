@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://nido-web-89c.pages.dev/">
-<meta property="og:title" content="Pillaprecio · compara precios de lo que quieras">
+<link rel="canonical" href="https://unbuenprecio.com/">
+<meta property="og:title" content="UnBuenPrecio · compara precios de lo que quieras">
 <meta property="og:description" content="Escribe lo que buscas y compara precios en Amazon, AliExpress, eBay y más tiendas en un clic.">
-<meta property="og:url" content="https://nido-web-89c.pages.dev/">
+<meta property="og:url" content="https://unbuenprecio.com/">
+<meta property="og:site_name" content="UnBuenPrecio">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<title>Pillaprecio · compara precios de lo que quieras</title>
+<title>UnBuenPrecio · compara precios de lo que quieras</title>
 <meta name="description" content="Escribe lo que buscas y compara precios en Amazon, AliExpress, eBay y más tiendas en un clic.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://unbuenprecio.com/#web","url":"https://unbuenprecio.com/","name":"UnBuenPrecio","inLanguage":"es-ES","description":"Buscador para comparar precios de cualquier producto en Amazon, AliExpress, eBay y más tiendas."},{"@type":"Organization","@id":"https://unbuenprecio.com/#org","name":"UnBuenPrecio","url":"https://unbuenprecio.com/"}]}</script>
 <style>
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-font-smoothing:antialiased}
@@ -39,15 +41,18 @@ main{max-width:720px;margin:0 auto;padding:22px 12px 8px;scroll-margin-top:56px}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:720px;margin:10px auto;padding:0 12px}
 .how div{background:#fff;border-radius:18px;padding:16px;font-size:.9rem;color:#515154}.how b{display:block;color:#1d1d1f;font-size:1rem;margin-bottom:4px}
 @media(max-width:600px){.how{grid-template-columns:1fr}}
+.pop{max-width:720px;margin:18px auto 0;padding:0 12px}.pop h2{font-size:1.25rem;letter-spacing:-.03em;margin:0 4px 10px}.pop div{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px;font-size:.9rem;line-height:1.9}.pop b{display:block;font-size:.8rem;color:#6e6e73;text-transform:uppercase;letter-spacing:.04em}.pop a{display:inline-block;margin:0 6px 0 0;color:#0066cc;text-decoration:none}.pop a:hover{text-decoration:underline}.why{max-width:720px;margin:10px auto;padding:0 12px}.why div{background:#fff;border-radius:18px;padding:16px;font-size:.9rem;color:#515154;line-height:1.55}.why h2{font-size:1.1rem;color:#1d1d1f;margin-bottom:6px}
 footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;font-size:.78rem;color:#6e6e73;line-height:1.5}
 </style></head><body>
-<div class="bar"><div>Pillaprecio</div></div>
+<div class="bar"><div>UnBuenPrecio</div></div>
 <section class="hero"><h1>Busca lo que quieras.<br>Compara al instante.</h1><p>Escribe cualquier cosa, por ejemplo «correa para gato», y te llevamos a las mejores ofertas de cada tienda.</p>
 <form id="sf" role="search"><input id="q" type="search" placeholder="Producto, título, ISBN o modelo" aria-label="Buscar producto" autocomplete="off" list="dl"><datalist id="dl"></datalist><button>Comparar</button></form>
 <div class="opt"><label>Tipo <select id="ty"><option value="">Todo</option><option value="stripbooks">Libros</option><option value="electronics">Electrónica</option><option value="videogames">Videojuegos</option><option value="toys">Juguetes</option><option value="fashion">Moda</option></select></label><label>Precio desde <input id="mp" type="number" min="0" step="1" placeholder="€" inputmode="numeric"></label><label><input type="checkbox" id="ex"> Frase exacta</label></div>
 <div class="ch" id="ch"></div></section>
 <main><section id="r" aria-live="polite"></section></main>
 <section class="how"><div><b>1. Escribe</b>Cualquier producto o capricho.</div><div><b>2. Elige tienda</b>Abrimos la búsqueda ya ordenada de más barato a más caro.</div><div><b>3. Compra donde más te convenga</b>Tú ves el precio real en cada tienda.</div></section>
+<section class="pop" id="pop"><h2>Búsquedas populares</h2><div><b>Tecnología</b><a href="#auriculares%20bluetooth" data-q="auriculares bluetooth">auriculares bluetooth</a><a href="#smartwatch" data-q="smartwatch">smartwatch</a><a href="#power%20bank" data-q="power bank">power bank</a><a href="#altavoz%20bluetooth" data-q="altavoz bluetooth">altavoz bluetooth</a><a href="#teclado%20mecanico" data-q="teclado mecanico">teclado mecanico</a><a href="#monitor%20gaming" data-q="monitor gaming">monitor gaming</a><a href="#webcam" data-q="webcam">webcam</a><a href="#disco%20duro%20externo" data-q="disco duro externo">disco duro externo</a><a href="#mini%20proyector" data-q="mini proyector">mini proyector</a><a href="#dash%20cam" data-q="dash cam">dash cam</a></div><div><b>Hogar y cocina</b><a href="#freidora%20de%20aire" data-q="freidora de aire">freidora de aire</a><a href="#aspirador%20robot" data-q="aspirador robot">aspirador robot</a><a href="#cafetera" data-q="cafetera">cafetera</a><a href="#purificador%20de%20aire" data-q="purificador de aire">purificador de aire</a><a href="#humidificador" data-q="humidificador">humidificador</a><a href="#lampara%20escritorio%20led" data-q="lampara escritorio led">lampara escritorio led</a><a href="#tira%20led%20habitacion" data-q="tira led habitacion">tira led habitacion</a><a href="#manta%20sofa%20suave" data-q="manta sofa suave">manta sofa suave</a></div><div><b>Mascotas</b><a href="#correa%20para%20perro" data-q="correa para perro">correa para perro</a><a href="#arnes%20para%20perro" data-q="arnes para perro">arnes para perro</a><a href="#rascador%20para%20gatos" data-q="rascador para gatos">rascador para gatos</a><a href="#juguetes%20para%20gatos" data-q="juguetes para gatos">juguetes para gatos</a><a href="#comedero%20automatico%20mascotas" data-q="comedero automatico mascotas">comedero automatico mascotas</a></div><div><b>Deporte y aire libre</b><a href="#pistola%20de%20masaje" data-q="pistola de masaje">pistola de masaje</a><a href="#esterilla%20yoga" data-q="esterilla yoga">esterilla yoga</a><a href="#mancuernas" data-q="mancuernas">mancuernas</a><a href="#bicicleta%20electrica" data-q="bicicleta electrica">bicicleta electrica</a><a href="#patinete%20electrico" data-q="patinete electrico">patinete electrico</a><a href="#tienda%20de%20campana" data-q="tienda de campana">tienda de campana</a><a href="#linterna%20frontal" data-q="linterna frontal">linterna frontal</a></div><div><b>Cuidado personal</b><a href="#secador%20de%20pelo" data-q="secador de pelo">secador de pelo</a><a href="#plancha%20de%20pelo" data-q="plancha de pelo">plancha de pelo</a><a href="#cepillo%20dientes%20electrico" data-q="cepillo dientes electrico">cepillo dientes electrico</a><a href="#afeitadora" data-q="afeitadora">afeitadora</a><a href="#depiladora" data-q="depiladora">depiladora</a></div><div><b>Juegos y regalos</b><a href="#lego" data-q="lego">lego</a><a href="#puzzle%201000%20piezas" data-q="puzzle 1000 piezas">puzzle 1000 piezas</a><a href="#juego%20de%20mesa" data-q="juego de mesa">juego de mesa</a><a href="#funko%20pop" data-q="funko pop">funko pop</a><a href="#mando%20ps5" data-q="mando ps5">mando ps5</a><a href="#cartas%20pokemon" data-q="cartas pokemon">cartas pokemon</a></div></section>
+<section class="why"><div><h2>Cómo funciona UnBuenPrecio</h2>UnBuenPrecio no vende nada ni guarda precios propios: te lleva a los resultados de cada tienda ya ordenados de más barato a más caro, para que veas el precio real y decidas tú. Algunas tiendas son afiliadas: si compras tras pulsar un enlace marcado «afiliado», recibimos una comisión sin coste extra para ti, y eso no cambia el orden ni el precio que ves. Las tiendas sin comisión también aparecen, como opciones secundarias.</div></section>
 <footer>Aviso: somos afiliados de Amazon, AliExpress y eBay. Si compras tras pulsar un enlace marcado «afiliado», recibimos una comisión sin coste extra para ti. No mostramos precios propios: los precios y la disponibilidad son los de cada tienda.<br><a href="sobre-nosotros.html" style="color:#6e6e73">Sobre nosotros</a> · <a href="privacidad.html" style="color:#6e6e73">Privacidad</a> · <a href="ofertas.html" style="color:#6e6e73">Guías de compra</a></footer>
 <script>
 const TAG="nido01e-21";
@@ -63,7 +68,7 @@ const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
 ["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
 ["AliExpress",1,(o)=>[["Ver el más barato",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
-["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=pillaprecio&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=pillaprecio&toolid=10001&mkevt=1`]],0],
+["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=unbuenprecio&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=unbuenprecio&toolid=10001&mkevt=1`]],0],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
 ["Google Shopping",0,(o)=>[["Ver el más barato",`https://www.google.es/search?tbm=shop&q=${o.x}&tbs=p_ord:p${o.m?",mr:1,price:1,ppr_min:"+o.m:""}`],["Todas las tiendas",`https://www.google.es/search?tbm=shop&q=${o.x}`]],0],
@@ -83,6 +88,7 @@ if(push)history.replaceState(null,"","#"+E(term));r.scrollIntoView({behavior:"sm
 document.getElementById("sf").addEventListener("submit",e=>{e.preventDefault();go(qi.value,1)});
 let sc=0,tm;const dl=document.getElementById("dl");
 qi.addEventListener("input",()=>{clearTimeout(tm);const v=qi.value.trim();if(v.length<3)return;tm=setTimeout(()=>{const n="cb"+(++sc);window[n]=d=>{dl.textContent="";(d[1]||[]).slice(0,7).forEach(x=>{const o=document.createElement("option");o.value=x[0];dl.append(o)});delete window[n]};const s=document.createElement("script");s.src="https://suggestqueries.google.com/complete/search?client=youtube&hl=es&q="+E(v)+"&jsonp="+n;s.onload=s.onerror=()=>s.remove();document.head.append(s)},250)});
+document.getElementById("pop").addEventListener("click",e=>{const a=e.target.closest("a[data-q]");if(a){e.preventDefault();go(a.dataset.q,1)}});
 const ch=document.getElementById("ch");EX.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>go(x,1);ch.append(b)});
 if(location.hash.length>1)go(decodeURIComponent(location.hash.slice(1)),0);
 </script></body></html>
