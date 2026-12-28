@@ -13,14 +13,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Sego
 #f{display:flex;gap:2px;overflow-x:auto}
 #f button{border:0;background:none;font:400 .85rem inherit;font-family:inherit;color:#515154;padding:6px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
 #f button.on{background:#1d1d1f;color:#fff}
-.hero{background:radial-gradient(120% 90% at 50% 0,#2b1055 0,#0b0b12 60%);color:#f5f5f7;text-align:center;padding:60px 16px 0;overflow:hidden}
+.hero{background:radial-gradient(120% 90% at 50% 0,#2b1055 0,#0b0b12 60%);color:#f5f5f7;text-align:center;padding:24px 16px 0;overflow:hidden}
 .hero small{color:#ff9f0a;font-weight:600;font-size:1.05rem}
-.hero h1{font-size:clamp(2.6rem,9vw,5.2rem);letter-spacing:-.045em;line-height:1.08;padding-bottom:.06em;margin:8px 0 12px;background:linear-gradient(90deg,#ff9f0a,#ff375f,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:clamp(1.05rem,3vw,1.5rem);color:#a1a1a6}
-.hero a{display:inline-block;margin-top:22px;background:#fff;color:#1d1d1f;text-decoration:none;border-radius:99px;padding:11px 24px;font-weight:600}
-.shots{display:flex;gap:10px;justify-content:center;margin-top:40px;align-items:flex-end}
-.shots img{width:min(30%,300px);object-fit:cover;border-radius:22px 22px 0 0;box-shadow:0 -10px 50px rgba(191,90,242,.35)}
-.shots img:nth-child(1){aspect-ratio:3/4}.shots img:nth-child(2){aspect-ratio:3/4.8}.shots img:nth-child(3){aspect-ratio:3/4}
+.hero h1{font-size:clamp(1.9rem,6.5vw,3.2rem);letter-spacing:-.04em;line-height:1.12;padding-bottom:.06em;margin:4px 0 6px;background:linear-gradient(90deg,#ff9f0a,#ff375f,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(.95rem,2.6vw,1.2rem);color:#a1a1a6}
+.hero a{display:inline-block;margin-top:14px;background:#fff;color:#1d1d1f;text-decoration:none;border-radius:99px;padding:8px 20px;font-weight:600}
+.shots{display:flex;gap:10px;justify-content:center;margin-top:18px;align-items:flex-end}
+.shots img{height:64px;width:min(30%,300px);object-fit:cover;border-radius:22px 22px 0 0;box-shadow:0 -10px 50px rgba(191,90,242,.35)}
+
 main{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1024px;margin:14px auto;padding:0 12px;scroll-margin-top:60px}
 @media(min-width:760px){main{grid-template-columns:repeat(3,1fr)}}
 .c{background:#fff;border-radius:22px;text-align:center;padding:0 14px 20px;display:flex;flex-direction:column;align-items:center;overflow:hidden;transition:transform .3s,box-shadow .3s}
@@ -38,7 +38,7 @@ dialog em{font-style:normal;font-size:.72rem;background:#e8f3ff;color:#0066cc;bo
 footer{max-width:700px;margin:0 auto;padding:28px 16px 48px;text-align:center;font-size:.78rem;color:#6e6e73;line-height:1.5}
 </style></head><body>
 <div class="bar"><div><b>Gadgetario</b><nav id="f"></nav></div></div>
-<section class="hero"><small>Gadgets y regalos que apetece tener</small><h1>Lo que no sabías<br>que querías.</h1><p>Elige, compara tiendas y ve directo a la oferta.</p><a href="#g">Ver gadgets</a>
+<section class="hero"><small>Gadgets y regalos que apetece tener</small><h1>Lo que no sabías que querías.</h1><p>Elige, compara tiendas y ve directo a la oferta.</p><a href="#g">Ver gadgets</a>
 <div class="shots"><img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&h=520&fit=crop&q=70" alt="" loading="eager"><img src="https://images.unsplash.com/photo-1642325872661-1e1bb1601691?w=400&h=640&fit=crop&q=70" alt="" loading="eager"><img src="https://images.unsplash.com/photo-1578091879915-33ee869e2cd7?w=400&h=520&fit=crop&q=70" alt="" loading="eager"></div></section>
 <main id="g"></main>
 <footer>Aviso: somos afiliados de Amazon. Si compras tras pulsar un botón, recibimos una pequeña comisión sin coste extra para ti. No mostramos precios propios: míralos en cada tienda. Fotos de Unsplash, ilustrativas; pueden no ser el modelo exacto.</footer>
