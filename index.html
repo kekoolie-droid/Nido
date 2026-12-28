@@ -67,7 +67,7 @@ const E=encodeURIComponent;
 const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
 ["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
-["AliExpress",1,(o)=>[["Ver el más barato",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
+["AliExpress",1,(o)=>[["Ver precios",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
 ["eBay",1,(o)=>[["Ver el más barato",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&_sop=15${o.m?"&_udlo="+o.m:""}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=unbuenprecio&toolid=10001&mkevt=1`],["Mejor resultado",`https://www.ebay.es/sch/i.html?_nkw=${o.x}&mkcid=1&mkrid=1185-53479-19255-0&siteid=186&campid=8534072&customid=unbuenprecio&toolid=10001&mkevt=1`]],0],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
