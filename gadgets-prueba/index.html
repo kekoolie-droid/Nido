@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gadgetario · gadgets y regalos que apetece tener</title>
+<meta name="description" content="Gadgets y regalos originales y divertidos. Elige, pulsa y compra directo en Amazon.es.">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:9;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #d2d2d7}
+.bar div{max-width:1024px;margin:0 auto;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px}
+.bar b{font-size:1.1rem;letter-spacing:-.03em;white-space:nowrap}
+#f{display:flex;gap:2px;overflow-x:auto}
+#f button{border:0;background:none;font:400 .85rem inherit;font-family:inherit;color:#515154;padding:6px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+#f button.on{background:#1d1d1f;color:#fff}
+.hero{background:radial-gradient(120% 90% at 50% 0,#2b1055 0,#0b0b12 60%);color:#f5f5f7;text-align:center;padding:60px 16px 0;overflow:hidden}
+.hero small{color:#ff9f0a;font-weight:600;font-size:1.05rem}
+.hero h1{font-size:clamp(2.6rem,9vw,5.2rem);letter-spacing:-.045em;line-height:1.08;padding-bottom:.06em;margin:8px 0 12px;background:linear-gradient(90deg,#ff9f0a,#ff375f,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(1.05rem,3vw,1.5rem);color:#a1a1a6}
+.hero a{display:inline-block;margin-top:22px;background:#fff;color:#1d1d1f;text-decoration:none;border-radius:99px;padding:11px 24px;font-weight:600}
+.shots{display:flex;gap:10px;justify-content:center;margin-top:40px;align-items:flex-end}
+.shots img{width:min(30%,300px);object-fit:cover;border-radius:22px 22px 0 0;box-shadow:0 -10px 50px rgba(191,90,242,.35)}
+.shots img:nth-child(1){aspect-ratio:3/4}.shots img:nth-child(2){aspect-ratio:3/4.8}.shots img:nth-child(3){aspect-ratio:3/4}
+main{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1024px;margin:14px auto;padding:0 12px;scroll-margin-top:60px}
+@media(min-width:760px){main{grid-template-columns:repeat(3,1fr)}}
+.c{background:#fff;border-radius:22px;text-align:center;padding:0 14px 20px;display:flex;flex-direction:column;align-items:center;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.c:hover{transform:scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.c img{width:calc(100% + 28px);margin:0 -14px 14px;aspect-ratio:4/3;object-fit:cover}
+.c h2{font-size:1.15rem;letter-spacing:-.02em;font-weight:650}
+.c p{font-size:.92rem;color:#6e6e73;margin:6px 0 14px;flex:1}
+.c>a{background:#0071e3;color:#fff;text-decoration:none;border-radius:99px;padding:9px 18px;font-size:.92rem}
+.c>a:hover{background:#0077ed}
+.cmp{margin-top:10px;background:none;border:0;color:#0066cc;font:inherit;font-size:.85rem;cursor:pointer}.cmp:hover{text-decoration:underline}
+dialog{border:0;border-radius:22px;padding:22px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{font-size:1.25rem;letter-spacing:-.02em}dialog small{display:block;color:#6e6e73;font-size:.8rem;margin:4px 0 12px}
+dialog li{list-style:none;border-top:1px solid #e8e8ed}dialog li a{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;color:#1d1d1f;text-decoration:none}dialog li a:hover{color:#0066cc}
+dialog em{font-style:normal;font-size:.72rem;background:#e8f3ff;color:#0066cc;border-radius:99px;padding:2px 8px}dialog form button{margin-top:12px;width:100%;border:0;background:#f5f5f7;border-radius:12px;padding:10px;font:inherit;cursor:pointer}
+footer{max-width:700px;margin:0 auto;padding:28px 16px 48px;text-align:center;font-size:.78rem;color:#6e6e73;line-height:1.5}
+</style></head><body>
+<div class="bar"><div><b>Gadgetario</b><nav id="f"></nav></div></div>
+<section class="hero"><small>Gadgets y regalos que apetece tener</small><h1>Lo que no sabías<br>que querías.</h1><p>Elige, compara tiendas y ve directo a la oferta.</p><a href="#g">Ver gadgets</a>
+<div class="shots"><img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&h=520&fit=crop&q=70" alt="" loading="eager"><img src="https://images.unsplash.com/photo-1642325872661-1e1bb1601691?w=400&h=640&fit=crop&q=70" alt="" loading="eager"><img src="https://images.unsplash.com/photo-1578091879915-33ee869e2cd7?w=400&h=520&fit=crop&q=70" alt="" loading="eager"></div></section>
+<main id="g"></main>
+<footer>Aviso: somos afiliados de Amazon. Si compras tras pulsar un botón, recibimos una pequeña comisión sin coste extra para ti. No mostramos precios propios: míralos en cada tienda. Fotos de Unsplash, ilustrativas; pueden no ser el modelo exacto.</footer>
+<script>
+const TAG="nido01e-21";
+const P=[["Auriculares con estilo", "Música a tu aire, sin cables.", "Tecnología", "auriculares inalambricos", "photo-1546435770-a3e426bf472b"], ["Lámpara de escritorio", "Luz con carácter para tu mesa.", "Escritorio", "lampara escritorio led", "photo-1642325872661-1e1bb1601691"], ["Ratón inalámbrico", "Menos cables, más espacio.", "Escritorio", "raton inalambrico", "photo-1527864550417-7fd91fc51a46"], ["Auriculares con micro", "Para videollamadas sin dramas.", "Tecnología", "auriculares con microfono", "photo-1553775282-20af80779df7"], ["Soporte para portátil", "Tu espalda te lo agradecerá.", "Escritorio", "soporte portatil aluminio", "photo-1623251606108-512c7c4a3507"], ["Organizador de escritorio", "Cada gadget en su sitio.", "Escritorio", "organizador escritorio madera", "photo-1644463589256-02679b9c0767"], ["Monitor curvo", "Más pantalla, más inmersión.", "Tecnología", "monitor curvo", "photo-1666771410333-3457e9603dd4"], ["Tira LED ambiental", "Ambiente nuevo en cinco minutos.", "Casa", "tira led habitacion", "photo-1578091879915-33ee869e2cd7"], ["Calcetines divertidos", "El regalo barato que siempre triunfa.", "Regalos", "calcetines divertidos", "photo-1513885332241-c2799e2e7609"], ["Termo con estilo", "Tu bebida, caliente o fría.", "Cocina", "termo botella acero", "photo-1642698043660-a3827ca09337"], ["Plantas para tu mesa", "Verde fácil para cualquier rincón.", "Casa", "macetas decorativas interior", "photo-1553275991-b6ba99f234e1"], ["Hervidor cuello de cisne", "Café de filtro con precisión.", "Cocina", "hervidor cuello de cisne", "photo-1763307411487-173bd98b1af0"], ["Molinillo de café manual", "Café recién molido, cero ruido.", "Cocina", "molinillo cafe manual", "photo-1646346834998-5b610ec21d12"], ["Cafetera de émbolo", "Café intenso en dos minutos.", "Cocina", "cafetera de embolo", "photo-1668022149153-45e128f8aa63"], ["Purificador de aire", "Aire más limpio en casa.", "Casa", "purificador de aire", "photo-1709745634912-2a79b938f3c2"], ["Manta suave", "Regalo seguro para el sofá.", "Regalos", "manta sofa suave", "photo-1674475760738-8c7af859f821"]];
+const cats=["Todo",...new Set(P.map(p=>p[2]))];
+const TAGX=0;const f=document.getElementById("f"),g=document.getElementById("g");
+function show(c){
+ f.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.textContent===c));
+ g.innerHTML=P.filter(p=>c==="Todo"||p[2]===c).map(p=>`<article class="c"><img src="https://images.unsplash.com/${p[4]}?w=600&h=450&fit=crop&q=70" alt="Foto ilustrativa: ${p[0]}" loading="lazy"><h2>${p[0]}</h2><p>${p[1]}</p><a href="https://www.amazon.es/s?k=${encodeURIComponent(p[3])}&tag=${TAG}" target="_blank" rel="sponsored noopener">Ver en Amazon</a><button class="cmp" data-i="${P.indexOf(p)}">Comparar en 8 tiendas</button></article>`).join("");
+}
+const T=[["Amazon.es",q=>`https://www.amazon.es/s?k=${q}&tag=${TAG}`,"con afiliado"],["AliExpress",q=>`https://es.aliexpress.com/wholesale?SearchText=${q}`],["PcComponentes",q=>`https://www.pccomponentes.com/buscar/?query=${q}`],["El Corte Inglés",q=>`https://www.elcorteingles.es/search-nwx/?s=${q}`],["eBay",q=>`https://www.ebay.es/sch/i.html?_nkw=${q}`],["MediaMarkt",q=>`https://www.mediamarkt.es/es/search.html?query=${q}`],["Google Shopping",q=>`https://www.google.es/search?tbm=shop&q=${q}`],["idealo",q=>`https://www.idealo.es/resultados.html?q=${q}`]];
+const D=document.createElement("dialog");document.body.append(D);
+g.addEventListener("click",e=>{const b=e.target.closest(".cmp");if(!b)return;const p=P[b.dataset.i],q=encodeURIComponent(p[3]);
+D.innerHTML=`<h3></h3><small>Abre cada tienda con la búsqueda lista y compara tú el precio. No mostramos precios propios.</small><ul>${T.map(t=>`<li><a href="${t[1](q)}" target="_blank" rel="${t[2]?"sponsored ":""}noopener">${t[0]}${t[2]?"<em>"+t[2]+"</em>":""}<span>›</span></a></li>`).join("")}</ul><form method="dialog"><button>Cerrar</button></form>`;
+D.querySelector("h3").textContent=p[0];D.showModal()});
+cats.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>show(c);f.append(b)});
+show("Todo");
+</script></body></html>
