@@ -131,7 +131,16 @@ footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;fo
 @media(max-width:640px){.og .oc{flex-basis:calc((100% - 10px)/2)!important}}
 .sec h2 .pz{margin-left:auto;margin-right:12px;background:#fff;color:#424245;border:1px solid #d2d2d7;border-radius:99px;width:32px;height:32px;padding:0;align-self:center;flex:0 0 auto;font-family:inherit;font-size:.7rem;font-weight:600;cursor:pointer}
 .sec h2>button:not(.pz){white-space:nowrap}@media(max-width:640px){.sec h2 .pz{margin-right:2px}}
-</style></head><body>
+</style><style>
+/* Barra lateral siempre a la vista */
+html{overflow-y:scroll}
+html::-webkit-scrollbar{width:18px}
+html::-webkit-scrollbar-track{background:#e6e3ee}
+html::-webkit-scrollbar-thumb{background:#2b1458;border-radius:99px;border:3px solid #e6e3ee;min-height:60px}
+html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#2b1458 #e6e3ee}}
+</style>
+</head><body>
 <div class="bar"><div><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</a><nav style="margin-left:auto;display:flex;gap:10px;font-size:.82rem;font-weight:500"><a href="#top" style="color:#0066cc;text-decoration:none">Ofertas</a><a href="/cupones" style="color:#0066cc;text-decoration:none">Cupones</a></nav></div></div>
 <section class="bn" aria-label="Mejores descuentos"><div class="bn-head"><div><p class="live" id="live" hidden></p><p class="bn-date" id="bnd" hidden></p><h1>Ofertas con <span>precio real</span></h1><p class="bn-sub">Productos de tiendas afiliadas con su precio actual y, si la tienda lo publica, el precio anterior. Solo mostramos lo que podemos comprobar.</p></div><svg class="bn-art" viewBox="0 0 250 210" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f0a"/><stop offset=".5" stop-color="#ff375f"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><g transform="translate(150 80) rotate(16)" opacity=".55"><path d="M-44-52h62a12 12 0 0 1 9 4l44 44a12 12 0 0 1 0 17l-44 44a12 12 0 0 1-17 0l-58-58a12 12 0 0 1-4-9v-30a12 12 0 0 1 8-12z" fill="#7a3cc4"/><circle cx="-26" cy="-32" r="8" fill="#0d0a18"/></g><g transform="translate(108 112) rotate(-9)"><path d="M-78-84h96a18 18 0 0 1 13 5l66 66a18 18 0 0 1 0 26l-72 72a18 18 0 0 1-26 0l-82-82a18 18 0 0 1-6-13v-56a18 18 0 0 1 11-18z" fill="url(#bg1)"/><circle cx="-52" cy="-56" r="13" fill="#0d0a18"/><text x="4" y="34" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="92" fill="#fff">€</text></g></svg></div><div class="bn-rail" id="bnr"></div><div class="bn-foot" id="bnf" hidden><a href="#fl">Ver todas las ofertas ↓</a><button type="button" id="bnb">Pausar</button><small>Enlaces de afiliado · los precios pueden cambiar en la tienda</small></div></section>
 <section class="cu" id="cu" hidden aria-labelledby="cu-t"><div class="cu-h"><h2 id="cu-t">Cupones activos</h2><a href="/cupones">Ver todos los cupones →</a></div><div class="cu-g" id="cug"></div><small>Enlaces de afiliado. Revisa las condiciones de cada cupón en la tienda.</small></section><div class="fl" id="fl" hidden></div>
@@ -146,8 +155,8 @@ const c=document.getElementById("c"),fl=document.getElementById("fl"),st={cat:""
 const eur=v=>String(v).replace(".",",")+" €",pc=x=>x.o?Math.round((1-x.p/x.o)*100):0,num=n=>n.toLocaleString("es-ES",{useGrouping:"always"});
 const fd=d=>"Precios según "+d.tienda+" a fecha "+d.fecha.split("-").reverse().join("/")+"; pueden cambiar o agotarse.";
 const el=(n,cl,t)=>{const e=document.createElement(n);if(cl)e.className=cl;if(t!=null)e.textContent=t;return e};
-function card(x){const a=el("a","oc");a.href=x.l;a.target="_blank";a.rel="sponsored noopener";const im=el("img");im.loading="lazy";im.src=x.i;im.alt=x.n;const b=el("b","",eur(x.p));a.append(im,el("i","br",x.b),el("span","",x.n),b);if(x.o){b.append(el("s","",eur(x.o)));a.append(el("u","","Ahorras "+eur((x.o-x.p).toFixed(2))));a.prepend(el("em","","-"+pc(x)+"%"))}a.append(el("span","vo",x.o?"Ver oferta":"Ver producto"));return a}
-function sec(t,items,cls,more){const e=el("section","sec"),h=el("h2");h.append(t);if(more){const m=el("button","","Ver todas ("+num(more.n)+")");m.type="button";m.onclick=()=>{st.cat=more.cat;shown=48;draw();fl.scrollIntoView()};h.append(m)}const g=el("div",cls);items.forEach(x=>g.append(card(x)));e.append(h,g);return e}
+function card(x){const a=el("a","oc");a.href=x.l;a.target="_blank";a.rel="sponsored noopener";const im=el("img");im.loading="lazy";im.src=im.dataset.u=x.i;im.alt=x.n;vigila(im,x);a._x=x;const b=el("b","",eur(x.p));a.append(im,el("i","br",x.b),el("span","",x.n),b);if(x.o){b.append(el("s","",eur(x.o)));a.append(el("u","","Ahorras "+eur((x.o-x.p).toFixed(2))));a.prepend(el("em","","-"+pc(x)+"%"))}a.append(el("span","vo",x.o?"Ver oferta":"Ver producto"));return a}
+function sec(t,items,cls,more){const e=el("section","sec"),h=el("h2");h.append(t);if(more){const m=el("button","","Ver todas ("+num(more.n)+")");m.type="button";m.dataset.cat=more.cat;m.onclick=()=>{st.cat=more.cat;shown=48;draw();fl.scrollIntoView()};h.append(m)}const g=el("div",cls);items.forEach(x=>g.append(card(x)));e.append(h,g);return e}
 function cuenta(k){const m=new Map;I.forEach(x=>{if(x[k])m.set(x[k],(m.get(x[k])||0)+1)});return m}
 function filtros(){fl.textContent="";fl.append(el("span","upd","Actualizado cada día"));
 const chips=el("div","chips"),m=cuenta("cat");[["",I.length],...ORDEN.filter(k=>m.has(k)).map(k=>[k,m.get(k)])].forEach(([k,n])=>{const b=el("button");b.type="button";b.dataset.k=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.Otros)+'"/></svg>';b.append(k||"Todos",el("small","",num(n)));b.onclick=()=>{st.cat=k;shown=48;draw()};chips.append(b)});
@@ -155,10 +164,15 @@ const sels=el("div","sels");[["tienda","Todas las tiendas"],["marca","Todas las 
 const d=el("div","dto");d.innerHTML='<label for="min">⚡ Descuento mínimo <output id="minv">Todos</output></label><input id="min" type="range" min="0" max="70" step="5" value="0"><div><span>0 %</span><span>70 %</span></div>';
 fl.append(chips,sels,d);d.querySelector("input").oninput=e=>{st.min=+e.target.value;d.querySelector("output").textContent=st.min?st.min+" % o más":"Todos";shown=48;draw()};fl.hidden=false}
 function quitar(){Object.assign(st,{cat:"",tienda:"",marca:"",tipo:"",min:0});shown=48;filtros();draw()}
-function variado(z,n){const v={},out=[];for(const x of z){v[x.b]=(v[x.b]||0)+1;if(v[x.b]<=2)out.push(x);if(out.length===n)break}return out}
-// Carruseles de categoría: avanzan solos de tarjeta en tarjeta y paran siempre con tarjetas enteras.
+// Carruseles de categoría: pasan por TODAS sus ofertas, de tarjeta en tarjeta, y paran siempre con tarjetas enteras.
 const quieto=matchMedia("(prefers-reduced-motion: reduce)");
-function carrusel(s,i){const r=s.querySelector(".og"),h=s.querySelector("h2");if(quieto.matches||r.children.length<2)return;
+function mezcla(z){const m=new Map;z.forEach(x=>{if(!m.has(x.b))m.set(x.b,[]);m.get(x.b).push(x)});const q=[...m.values()],out=[];for(let i=0;out.length<z.length;i++)q.forEach(a=>{if(a[i])out.push(a[i])});return out}
+function carrusel(s,i,L){const r=s.querySelector(".og"),h=s.querySelector("h2"),cola=L.slice(),nodos=new Map,VENTANA=12;
+const nodo=x=>{let a=nodos.get(x);if(!a){a=card(x);nodos.set(x,a)}return a};
+const mas=n=>{while(n>0&&cola.length){const x=cola.shift();if(!x.mal){r.append(nodo(x));n--}}};
+mas(VENTANA);
+r.addEventListener("scroll",()=>{if(r.scrollWidth-r.scrollLeft-r.clientWidth<700)mas(6)},{passive:true});
+if(quieto.matches||L.length<2)return;
 const d=i%2?-1:1;let libre=0,raton=false,parado=false,anim=0;
 r.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")raton=true});r.addEventListener("pointerleave",()=>raton=false);
 ["pointerdown","touchstart","touchend","wheel"].forEach(ev=>r.addEventListener(ev,()=>{libre=Date.now()+5000;cancelAnimationFrame(anim);r.style.scrollSnapType=""},{passive:true}));
@@ -166,17 +180,29 @@ const b=el("button","pz");b.type="button";const rotula=()=>{b.textContent=parado
 const reloj=setInterval(()=>{if(!r.isConnected){clearInterval(reloj);return}const q=r.getBoundingClientRect();
 if(parado||raton||document.hidden||Date.now()<libre||r.contains(document.activeElement)||q.bottom<0||q.top>innerHeight||r.scrollWidth<=r.clientWidth+1)return;
 const paso=r.firstElementChild.getBoundingClientRect().width+(parseFloat(getComputedStyle(r).columnGap)||0);r.style.scrollSnapType="none";
-for(let k=Math.round(r.scrollLeft/paso);k>0;k--)r.append(r.firstElementChild);
-let de=0,a=paso;if(d<0){r.prepend(r.lastElementChild);de=paso;a=0}r.scrollLeft=de;const t0=performance.now();
+// lo que ya ha pasado vuelve al final de la cola: así se recorren todas sin acumular tarjetas
+for(let k=Math.round(r.scrollLeft/paso);k>0&&r.children.length;k--){const a=r.firstElementChild;cola.push(a._x);a.remove()}
+while(r.children.length>VENTANA){const a=r.lastElementChild;cola.unshift(a._x);a.remove()}
+mas(VENTANA-r.children.length);
+let de=0,a=paso;if(d<0){while(cola.length&&cola[cola.length-1].mal)cola.pop();const t=cola.length?nodo(cola.pop()):r.lastElementChild;t.querySelector("img").loading="eager";r.prepend(t);de=paso;a=0}
+r.scrollLeft=de;const t0=performance.now();
 const mueve=t=>{const u=Math.min(1,Math.max(0,(t-t0)/1100)),f=u<.5?2*u*u:1-Math.pow(2-2*u,2)/2;r.scrollLeft=de+(a-de)*f;if(u<1)anim=requestAnimationFrame(mueve);else r.style.scrollSnapType=""};anim=requestAnimationFrame(mueve)},2400)}
+// Una oferta sin foto no se enseña: se quita de la web y de los contadores.
+let recuento=0;
+function sinFoto(x){if(x.mal||!navigator.onLine)return;x.mal=true;const k=I.indexOf(x);if(k>=0)I.splice(k,1);document.querySelectorAll("a.oc,a.bn-c").forEach(a=>{if(a._x===x)a.remove()});clearTimeout(recuento);recuento=setTimeout(recuenta,300)}
+function recuenta(){const n=k=>I.filter(x=>!k||x.cat===k).length;
+fl.querySelectorAll(".chips button").forEach(b=>b.querySelector("small").textContent=num(n(b.dataset.k)));
+fl.querySelectorAll("select").forEach(s=>{const m=cuenta(s.dataset.f==="marca"?"b":s.dataset.f);[...s.options].forEach(o=>o.textContent=o.textContent.replace(/\([\d.]+\)$/,"("+num(o.value?m.get(o.value)||0:I.length)+")"))});
+c.querySelectorAll("h2 button[data-cat]").forEach(b=>b.textContent="Ver todas ("+num(n(b.dataset.cat))+")")}
+function vigila(im,x){let v=0;im.onerror=()=>{if(!v++)setTimeout(()=>{im.removeAttribute("src");im.src=im.dataset.u},4000);else sinFoto(x)}}
 function draw(){fl.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.cat));c.textContent="";const act=st.cat||st.tienda||st.marca||st.tipo||st.min;
-if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,variado(z,12),"og",{n:z.length,cat:k});c.append(s);carrusel(s,c.children.length-1)}})}
+if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,[],"og",{n:z.length,cat:k});c.append(s);carrusel(s,c.children.length-1,mezcla(z))}})}
 else{const L=I.filter(x=>(!st.cat||x.cat===st.cat)&&(!st.tienda||x.tienda===st.tienda)&&(!st.marca||x.b===st.marca)&&(!st.tipo||x.tipo===st.tipo)&&(!st.min||pc(x)>=st.min)).sort((a,b)=>pc(b)-pc(a));
 if(!L.length){const e=el("div","emp","No hay productos con estos filtros.");const b=el("button","","Quitar filtros");b.type="button";b.onclick=quitar;e.append(el("br"),b);c.append(e);return}
 const s=sec((st.cat||"Resultados")+" · "+num(L.length),L.slice(0,shown),"gr");if(L.length>shown){const m=el("button","mas","Ver más ("+num(L.length-shown)+")");m.type="button";m.onclick=()=>{const g=s.querySelector(".gr");L.slice(shown,shown+48).forEach(x=>g.append(card(x)));shown+=48;if(L.length>shown)m.textContent="Ver más ("+num(L.length-shown)+")";else m.remove()};s.append(m)}c.append(s)}
 const nt=el("p","ofn",D.join(" ")+" Enlaces de afiliado: recibimos una comisión si compras, sin coste extra para ti.");nt.style.cssText="max-width:900px;margin:12px auto 0;padding:0 16px";c.append(nt)}
 const D=[];
-function bnCard(x,copy){const a=document.createElement("a");a.className="bn-c";a.href=x.l;a.target="_blank";a.rel="sponsored noopener";if(copy){a.tabIndex=-1;a.setAttribute("aria-hidden","true")}const t=(n,cl,txt)=>{const e=document.createElement(n);e.className=cl;e.textContent=txt;return e};const im=document.createElement("img");im.src=x.i.replace("w=200&h=200","w=400&h=400");im.alt=x.n;im.width=im.height=160;const p=t("span","bn-p",eur(x.p));p.append(t("s","",eur(x.o)));a.append(t("span","bn-off","-"+pc(x)+"%"),im,t("span","bn-br",x.b||""),t("span","bn-n",x.n),p,t("span","bn-save","Ahorras "+eur((x.o-x.p).toFixed(2))));return a}
+function bnCard(x,copy){const a=document.createElement("a");a.className="bn-c";a.href=x.l;a.target="_blank";a.rel="sponsored noopener";if(copy){a.tabIndex=-1;a.setAttribute("aria-hidden","true")}const t=(n,cl,txt)=>{const e=document.createElement(n);e.className=cl;e.textContent=txt;return e};const im=document.createElement("img");im.src=im.dataset.u=x.i.replace("w=200&h=200","w=400&h=400");vigila(im,x);a._x=x;im.alt=x.n;im.width=im.height=160;const p=t("span","bn-p",eur(x.p));p.append(t("s","",eur(x.o)));a.append(t("span","bn-off","-"+pc(x)+"%"),im,t("span","bn-br",x.b||""),t("span","bn-n",x.n),p,t("span","bn-save","Ahorras "+eur((x.o-x.p).toFixed(2))));return a}
 function banner(){const r=document.getElementById("bnr"),f=document.getElementById("bnf"),btn=document.getElementById("bnb"),n={},top=[];I.filter(x=>x.o).sort((a,b)=>pc(b)-pc(a)).forEach(x=>{n[x.b]=(n[x.b]||0)+1;if(n[x.b]<=2&&top.length<10)top.push(x)});if(!top.length){r.hidden=true;r.style.display="none";return}top.forEach(x=>r.append(bnCard(x)));top.forEach(x=>r.append(bnCard(x,1)));f.hidden=false;
 let stop=matchMedia("(prefers-reduced-motion: reduce)").matches,hover=false,focus=false,until=0,pos=0,last=0;const label=()=>btn.textContent=stop?"Mover":"Pausar";label();btn.onclick=()=>{stop=!stop;label()};
 r.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});r.addEventListener("pointerleave",()=>hover=false);r.addEventListener("focusin",()=>focus=true);r.addEventListener("focusout",()=>focus=false);["touchstart","touchmove","touchend","wheel"].forEach(k=>r.addEventListener(k,()=>until=performance.now()+3000,{passive:true}));
