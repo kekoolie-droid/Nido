@@ -1,4 +1,5 @@
-// Ofertas de eBay.es consultadas en directo (Browse API). No se guarda nada: solo una caché de 30 min.
+// Ofertas de eBay.es consultadas en directo (Browse API). No se guarda nada: solo la caché de Cloudflare,
+// que se renueva pasada una hora y no dura más de 6.
 // Cloudflare Pages: secretos EBAY_CLIENT_ID y EBAY_CLIENT_SECRET, y variable EBAY_CAMPAIGN_ID
 // (campaña de eBay Partner Network). Sin las tres responde 503 y la portada lo ignora.
 // [búsqueda, categoría, máximo de ofertas]
@@ -26,13 +27,9 @@ async function token(env) {
 export async function onRequestGet({ request, env, waitUntil }) {
   const res = (o, s, cache) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": cache || "no-store" } });
   if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.EBAY_CAMPAIGN_ID) return res({ error: "sin configurar" }, 503);
-  // Caché de 30 min en Cloudflare para no gastar el cupo diario de la API con cada visita.
-  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=4", request.url));
-  try {
-    const guardado = cache && clave && (await cache.match(clave));
-    if (guardado) return guardado;
-    // Sigue calculando y guarda la caché aunque la portada deje de esperar.
-    const trabajo = (async () => {
+  // La caché evita gastar el cupo de la API y hace esperar a la portada solo cuando está vacía.
+  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=5", request.url));
+  const calcular = async () => {
     const a = await token(env);
     if (!a) return res({ error: "sin token" }, 502);
     const headers = {
@@ -54,10 +51,19 @@ export async function onRequestGet({ request, env, waitUntil }) {
     }));
     const vistos = new Set();
     const items = grupos.flat().filter((x) => !vistos.has(x.l) && vistos.add(x.l));
-    const salida = res({ fecha: new Date().toISOString().slice(0, 10), tienda: "eBay", items }, 200, "public, max-age=3600");
-    if (cache && clave && items.length) waitUntil(cache.put(clave, salida.clone()));
-    return salida;
-    })();
+    const datos = { fecha: new Date().toISOString().slice(0, 10), tienda: "eBay", hecho: Date.now(), items };
+    if (cache && clave && items.length) await cache.put(clave, res(datos, 200, "public, max-age=21600"));
+    return res(datos, 200, "public, max-age=300");
+  };
+  try {
+    const guardado = cache && clave && (await cache.match(clave));
+    if (guardado) {
+      // Se sirve lo guardado al momento y, si tiene más de una hora, se renueva por detrás.
+      const datos = await guardado.json();
+      if (Date.now() - datos.hecho > 3600e3) waitUntil(calcular().catch(() => {}));
+      return res(datos, 200, "public, max-age=300");
+    }
+    const trabajo = calcular();
     if (waitUntil) waitUntil(trabajo.catch(() => {}));
     return await trabajo;
   } catch (e) {
