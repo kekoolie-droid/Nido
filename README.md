@@ -1,3 +1,5 @@
 # UnBuenPrecio
 
-Buscador que lleva a la oferta más barata. https://unbuenprecio.com
+Ofertas verificadas de tiendas afiliadas. https://unbuenprecio.com
+
+El buscador general se retiró el 29-12-2026 (sin feeds/API para garantizar precio exacto); recuperable con `git revert` del PR correspondiente.
