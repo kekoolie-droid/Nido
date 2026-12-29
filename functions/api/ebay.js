@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const res = (o, s, cache) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": cache || "no-store" } });
   if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.EBAY_CAMPAIGN_ID) return res({ error: "sin configurar" }, 503);
   // Caché de 30 min en Cloudflare para no gastar el cupo diario de la API con cada visita.
-  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay", request.url));
+  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=2", request.url));
   try {
     const guardado = cache && clave && (await cache.match(clave));
     if (guardado) return guardado;
@@ -41,7 +41,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
         const m = i.marketingPrice, pct = m && parseFloat(m.discountPercentage);
         const p = i.price, o = m && m.originalPrice;
         // Solo descuentos que eBay declara, en euros, y con enlace de afiliado (si no, no comisiona).
-        if (!pct || pct < 15 || pct > 80 || !o || !p || p.currency !== "EUR" || !i.image || !i.itemAffiliateWebUrl) return [];
+        if (/reacondicionad|refurbished|segunda mano|seminuev|usad[oa]|open box|outlet|para piezas/i.test(i.title) || !pct || pct < 15 || pct > 80 || !o || !p || p.currency !== "EUR" || !i.image || !i.itemAffiliateWebUrl) return [];
         return [{ n: i.title, b: "eBay", p: p.value, o: o.value, i: i.image.imageUrl.replace(/s-l\d+\./, "s-l500."), l: i.itemAffiliateWebUrl, cat }];
       }).sort((x, y) => (1 - y.p / y.o) - (1 - x.p / x.o)).slice(0, 4);
     }));
