@@ -208,7 +208,7 @@ function recuenta(){const n=k=>I.filter(x=>!k||x.cat===k).length;
 fl.querySelectorAll(".chips button").forEach(b=>b.querySelector("small").textContent=num(n(b.dataset.k)));
 fl.querySelectorAll("select").forEach(s=>{const m=cuenta(s.dataset.f==="marca"?"b":s.dataset.f);[...s.options].forEach(o=>o.textContent=o.textContent.replace(/\([\d.]+\)$/,"("+num(o.value?m.get(o.value)||0:I.length)+")"))});
 c.querySelectorAll("h2 button[data-cat]").forEach(b=>b.textContent="Ver todas ("+num(n(b.dataset.cat))+")")}
-function vigila(im,x){let v=0;im.onerror=()=>{if(!v++)setTimeout(()=>{im.removeAttribute("src");im.src=im.dataset.u},4000);else sinFoto(x)}}
+function vigila(im,x){let v=0;im.onload=()=>{im.style.visibility=""};im.onerror=()=>{im.style.visibility="hidden";if(v<2)setTimeout(()=>{im.removeAttribute("src");im.loading="eager";im.src=im.dataset.u},++v*4000);else sinFoto(x)}}
 function draw(){fl.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.cat));c.textContent="";const act=st.cat||st.tienda||st.marca||st.tipo||st.min;
 if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,[],"og",{n:z.length,cat:k});c.append(s);carrusel(s,c.children.length-1,mezcla(z))}})}
 else{const L=I.filter(x=>(!st.cat||x.cat===st.cat)&&(!st.tienda||x.tienda===st.tienda)&&(!st.marca||x.b===st.marca)&&(!st.tipo||x.tipo===st.tipo)&&(!st.min||pc(x)>=st.min)).sort((a,b)=>pc(b)-pc(a));
