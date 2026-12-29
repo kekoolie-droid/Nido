@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta name="mitgo-verification" content="eaef6c34-76ac-4fc0-9a97-a2131c9c57f6" /><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png"><link rel="canonical" href="https://unbuenprecio.com/">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="canonical" href="https://unbuenprecio.com/">
 <meta property="og:title" content="UnBuenPrecio · ofertas verificadas con precio anterior real">
 <meta property="og:description" content="Ofertas de tiendas afiliadas con precio actual y precio anterior publicado por la tienda. Sin precios inventados.">
 <meta property="og:url" content="https://unbuenprecio.com/">
@@ -158,6 +158,8 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 </style>
 <style>
 /* Alertas dentro del mismo banner */
+.al-push{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.al-push p{flex:1 1 220px;margin:0!important;font-size:.85rem!important}
 .ale .al-crear,.al-ok{border:0;border-radius:99px;padding:12px 24px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff9f0a,#ff375f);cursor:pointer}
 .ale [hidden]{display:none!important}
 .ale .al-zona{flex:1 0 100%;min-width:0}
@@ -185,7 +187,7 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 <section class="bn" aria-label="Mejores descuentos"><div class="bn-head"><div><p class="live" id="live" hidden></p><p class="bn-date" id="bnd" hidden></p><h1>Ofertas con <span>precio real</span></h1><p class="bn-sub">Productos de tiendas afiliadas con su precio actual y, si la tienda lo publica, el precio anterior. Solo mostramos lo que podemos comprobar.</p></div><svg class="bn-art" viewBox="0 0 250 210" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f0a"/><stop offset=".5" stop-color="#ff375f"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><g transform="translate(150 80) rotate(16)" opacity=".55"><path d="M-44-52h62a12 12 0 0 1 9 4l44 44a12 12 0 0 1 0 17l-44 44a12 12 0 0 1-17 0l-58-58a12 12 0 0 1-4-9v-30a12 12 0 0 1 8-12z" fill="#7a3cc4"/><circle cx="-26" cy="-32" r="8" fill="#0d0a18"/></g><g transform="translate(108 112) rotate(-9)"><path d="M-78-84h96a18 18 0 0 1 13 5l66 66a18 18 0 0 1 0 26l-72 72a18 18 0 0 1-26 0l-82-82a18 18 0 0 1-6-13v-56a18 18 0 0 1 11-18z" fill="url(#bg1)"/><circle cx="-52" cy="-56" r="13" fill="#0d0a18"/><text x="4" y="34" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="92" fill="#fff">€</text></g></svg></div><div class="bn-rail" id="bnr"></div><div class="bn-foot" id="bnf" hidden><a href="#fl">Ver todas las ofertas ↓</a><button type="button" id="bnb">Pausar</button><small>Enlaces de afiliado · los precios pueden cambiar en la tienda</small></div></section>
 <section class="cu" id="cu" hidden aria-labelledby="cu-t"><div class="cu-h"><h2 id="cu-t">Cupones activos</h2><a href="/cupones">Ver todos los cupones →</a></div><div class="cu-g" id="cug"></div><small>Enlaces de afiliado. Revisa las condiciones de cada cupón en la tienda.</small></section><div class="fl" id="fl" hidden></div>
 <div id="top"></div><div id="c" aria-live="polite"></div>
-<section class="feat" aria-label="Cómo funciona UnBuenPrecio"><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><b>Revisión diaria</b><p>Actualizamos los catálogos de las tiendas cada día y retiramos lo que caduca.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.2 9.2h.01M14.8 14.8h.01"/></svg><b>Descuento real</b><p>Solo marcamos descuento frente al precio anterior que publica la propia tienda.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><b>Enlace directo a la tienda</b><p>Compras en la web oficial de la tienda, nunca en la nuestra.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><b>Sin coste añadido</b><p>La tienda nos paga una comisión; tú pagas el mismo precio.</p></div></section><section class="ale" id="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><div><h2>No te pierdas ningún chollo</h2><p>Crea una alerta gratis por categoría, palabra clave o precio. Se guarda solo en este navegador y, cuando vuelvas, te diremos cuántas ofertas nuevas coinciden. No enviamos correos ni notificaciones.</p></div><button type="button" class="al-crear" hidden>Crear alerta</button><div class="al-zona"></div></section>
+<section class="feat" aria-label="Cómo funciona UnBuenPrecio"><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><b>Revisión diaria</b><p>Actualizamos los catálogos de las tiendas cada día y retiramos lo que caduca.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.2 9.2h.01M14.8 14.8h.01"/></svg><b>Descuento real</b><p>Solo marcamos descuento frente al precio anterior que publica la propia tienda.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><b>Enlace directo a la tienda</b><p>Compras en la web oficial de la tienda, nunca en la nuestra.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><b>Sin coste añadido</b><p>La tienda nos paga una comisión; tú pagas el mismo precio.</p></div></section><section class="ale" id="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><div><h2>No te pierdas ningún chollo</h2><p>Crea una alerta gratis por categoría, palabra clave o precio. Se guarda en este navegador y, cuando vuelvas, te diremos cuántas ofertas nuevas coinciden. No enviamos correos: si quieres que te avise el navegador, pulsa «Avisarme».</p></div><button type="button" class="al-crear" hidden>Crear alerta</button><div class="al-zona"></div></section>
 <footer class="pie"><div class="cols"><div><p class="logo"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</p><p>Reunimos precios de tiendas afiliadas y señalamos solo los descuentos que la tienda publica.</p></div><nav><h3>Empresa</h3><a href="/sobre-nosotros">Sobre nosotros</a><a href="/sobre-nosotros#contacto">Contacto</a><a href="#alertas">Mis alertas</a><a href="/cupones">Códigos descuento</a></nav><nav><h3>Legal</h3><a href="/aviso-legal">Aviso legal</a><a href="/privacidad">Política de privacidad</a><a href="/cookies">Política de cookies</a></nav></div><p class="av"><b>Aviso de afiliación:</b> somos afiliados de Amazon, AliExpress, Awin (Waterdrop, BIKILA, The Jeweller, Simbye, Tefal, Rowenta, WMF, Philips, Philips Hue, Tiendanimal, ToysRus, Vitastrong, Farma2go, Esdemarca, Grover, PCbox, recambioscoches, Tea Shop, Ideal-Beauty, HP Store, Huawei, Kiwoko, laTostadora, Moulinex, La Drogueria de Percon, WAU, Kuishi, Santa Rita Harinas, DJI, EcoFlow, APE BORN, COLAMY, De'Longhi, Desigual, Cole Haan, Resuinsa Home, Sportlive, TotMoble, Tropitop, Artesanías JJ, Foot-Store, Diversual, Dowinx, Vatrer, isinwheel, Ottocast, Earkings, SIRUI, Sinocare, Omara, Ophelia Eternity, FansJerseyHub, Favibes, Handball-Store, Grozavu, DATOUBOSS, 4 Elementos, Nasopia, Cosmetière, Cronjager, HOMO NATURALS), Admitad (Suunto) y eBay (eBay Partner Network). Si compras tras pulsar un enlace marcado «afiliado», recibimos una comisión sin coste extra para ti. No mostramos precios propios: los precios y la disponibilidad son los de cada tienda.</p><p class="av">© 2026 UnBuenPrecio. Todos los derechos reservados.</p></footer><script>
 const CAT={Reebok:"d",Nike:"d",Skechers:"d",Adidas:"d",Puma:"d",Mizuno:"d",Hummel:"d",Joma:"d","Peak Mountain":"d",Trespass:"d",Acerbis:"d",Sinocare:"Salud",isinwheel:"Movilidad eléctrica",Waterdrop:"Hogar y agua",Omara:"Joyería"};
 const ORDEN=["Zapatillas","Ropa deportiva","Moda urbana","Running","Joyería","Perfumes","Belleza y hogar","Hogar y agua","Salud","Movilidad eléctrica","Electrónica","Otros"];
@@ -252,7 +254,7 @@ const CLAVE="ubp_alertas";let conEbay=false,editando=null;
 const llano=t=>" "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const huella=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)};
 function leeAlertas(){try{const a=JSON.parse(localStorage.getItem(CLAVE)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id&&Array.isArray(x.visto)):[]}catch(e){return[]}}
-function grabaAlertas(a){try{localStorage.setItem(CLAVE,JSON.stringify(a));return true}catch(e){return false}}
+function grabaAlertas(a){try{localStorage.setItem(CLAVE,JSON.stringify(a));setTimeout(()=>sincroniza().catch(()=>{}),0);return true}catch(e){return false}}
 function casa(a,x){if(a.cat&&x.cat!==a.cat)return false;if(a.max&&!(+x.p<=a.max))return false;if(a.q){const t=llano(x.n+" "+x.b+" "+x.tienda);return llano(a.q).split(" ").filter(Boolean).every(w=>t.includes(" "+w))}return true}
 const cuadran=a=>I.filter(x=>casa(a,x));
 const nuevas=(a,L)=>{const v=new Set(a.visto);return L.filter(x=>!v.has(huella(x.l)))};
@@ -268,7 +270,7 @@ const cat=campo("Categoría",el("select")),q=campo("Palabra clave (marca o produ
 const o0=el("option","","Todas");o0.value="";cat.append(o0);[...cuenta("cat").keys()].sort((x,y)=>x.localeCompare(y,"es")).forEach(k=>{const o=el("option","",k);o.value=k;cat.append(o)});
 q.type="text";q.maxLength=40;q.placeholder="Ej.: nike, cafetera";max.type="number";max.min="1";max.step="any";max.inputMode="decimal";max.placeholder="Sin límite";
 const ok=el("button","al-ok","Guardar alerta");ok.type="submit";const no=el("button","al-b","Cancelar");no.type="button";f.append(ok,no);
-const msg=el("p","al-msg");msg.setAttribute("role","status");const lista=el("ul","al-lista");zona.append(f,msg,lista);
+const msg=el("p","al-msg");msg.setAttribute("role","status");const lista=el("ul","al-lista");zona.append(f,msg,lista);avisos(zona,()=>abre(),msg);
 const abre=x=>{editando=x?x.id:null;cat.value=x?x.cat:"";q.value=x?x.q:"";max.value=x&&x.max?x.max:"";ok.textContent=x?"Guardar cambios":"Guardar alerta";msg.textContent="";f.hidden=false;crear.hidden=true;cat.focus()};
 const cierra=()=>{f.hidden=true;crear.hidden=false;editando=null};
 crear.onclick=()=>abre();no.onclick=()=>{cierra();msg.textContent=""};
@@ -294,6 +296,49 @@ if(i<L.length){const m=el("button","mas","Ver más");m.type="button";m.onclick=(
 const v=el("button","al-volver","Volver a todas las ofertas");v.type="button";v.onclick=()=>{draw();document.getElementById("alertas").scrollIntoView()};s.append(v);c.append(s);
 visto(a,L);grabaAlertas(l);pinta();window.scrollTo(0,s.getBoundingClientRect().top+scrollY-64)}
 crear.hidden=false;pinta()}
+// Avisos del navegador (opcionales). Se envían al servicio solo la dirección técnica de avisos y las preferencias.
+const API="/api/avisos/",ACTIVO="ubp_push";let repinta=()=>{};
+const prefs=()=>leeAlertas().map(a=>({cat:a.cat,q:a.q,max:a.max}));
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),ch=>ch.charCodeAt(0));
+const manda=(accion,d)=>fetch(API+accion,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(d)}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||r.status);return j}));
+const marca=v=>{try{v===null?localStorage.removeItem(ACTIVO):localStorage.setItem(ACTIVO,v)}catch(e){}};
+const activo=()=>{try{return localStorage.getItem(ACTIVO)}catch(e){return null}};
+const suscripcion=async()=>{const r=await navigator.serviceWorker.getRegistration("/");return r?r.pushManager.getSubscription():null};
+async function quitaPush(){const s=await suscripcion();marca(null);repinta();if(!s)return true;const ok=await manda("baja",{endpoint:s.endpoint}).then(()=>true,()=>false);await s.unsubscribe();return ok}
+async function sincroniza(){const antes=activo();if(antes===null||!("serviceWorker" in navigator))return;const p=prefs(),ahora=JSON.stringify(p);
+  if(!p.length)return quitaPush();
+  const s=await suscripcion();if(!s){marca(null);return}
+  if(ahora!==antes){await manda("alta",{endpoint:s.endpoint,alertas:p});marca(ahora)}}
+function avisos(zona,crear,msg){
+  const caja=el("div","al-push"),b=el("button","al-b"),t=el("p","");caja.append(b,t);zona.append(caja);
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const instalada=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const puede="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const pinta=()=>{const on=activo()!==null;b.textContent=on?"Dejar de avisarme":"Avisarme";b.type="button";
+    t.textContent=on?"Avisos activados en este navegador: como mucho uno al día.":"Recibe un aviso del navegador cuando entren ofertas nuevas que encajen."};
+  pinta();repinta=pinta;
+  if(!puede&&!iOS){caja.remove();return}
+  b.onclick=async()=>{
+    if(iOS&&!instalada){t.textContent="En iPhone o iPad: pulsa Compartir y «Añadir a pantalla de inicio». Abre UnBuenPrecio desde ese icono, crea allí tu alerta y pulsa «Avisarme».";return}
+    if(!puede){t.textContent="Este navegador no admite avisos.";return}
+    b.disabled=true;
+    try{
+      if(activo()!==null){const ok=await quitaPush();pinta();t.textContent=ok?"Listo: ya no te avisaremos y hemos borrado tus datos del servicio.":"Listo: ya no te avisaremos. Tus datos se borrarán del servicio en el próximo envío.";return}
+      if(!prefs().length){crear();msg.textContent="Primero guarda una alerta con lo que te interesa y después pulsa «Avisarme».";return}
+      if(await Notification.requestPermission()!=="granted"){t.textContent="No has dado permiso. Puedes activarlo en los ajustes de notificaciones del navegador.";return}
+      t.textContent="Activando…";
+      const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+      const clave=(await fetch(API+"clave").then(r=>r.json())).clave;
+      const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(clave)});
+      await (await caches.open("ubp-avisos")).put("/alta",new Response(String(Date.now())));
+      const p=prefs();
+      try{await manda("alta",{endpoint:s.endpoint,alertas:p})}catch(e){await s.unsubscribe();throw e}
+      marca(JSON.stringify(p));pinta()
+    }catch(e){pinta();t.textContent="No se han podido activar los avisos. Inténtalo más tarde."}
+    finally{b.disabled=false}
+  };
+  if(puede&&activo()!==null)suscripcion().then(s=>{if(!s){marca(null);pinta()}else sincroniza().catch(()=>{})});
+}
 Promise.all(["/catalogo.json","/ofertas.json","/ofertas2.json","/ofertas3.json","/api/ebay"].map(u=>fetch(u,u==="/api/ebay"&&AbortSignal.timeout?{signal:AbortSignal.timeout(3000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null))).then(R=>{const seen=new Set,marcas={},fechas=[];R.forEach(d=>{if(!d||Date.now()-new Date(d.fecha)>7*864e5)return;const f=fd(d);if(!D.includes(f))D.push(f);fechas.push(d.fecha);d.items.forEach(x=>{if(!x.l||!x.n||!x.p||seen.has(x.l))return;seen.add(x.l);x.tienda=x.t||(d.tienda.includes(",")?x.b:d.tienda);const b=x.b||x.tienda,k=b.toLowerCase();x.b=marcas[k]=marcas[k]||b.charAt(0).toUpperCase()+b.slice(1);x.cat=x.cat||CAT[x.b]||CAT[x.tienda]||CAT[k]||"Otros";if(x.cat==="d")x.cat=/zapatilla|sneaker|\bbotas?\b/i.test(x.n)?"Zapatillas":"Ropa deportiva";x.tipo=x.cat==="Perfumes"?"Perfumes y colonias":(TIPOS.find(t=>t[1].test(x.n))||[""])[0];I.push(x)})});
 if(!I.length){document.getElementById("bnr").style.display="none";c.innerHTML='<div class="emp">Ahora mismo no podemos cargar las ofertas. Vuelve en unos minutos.</div>';return}
 const lv=document.getElementById("live");lv.textContent=num(I.length)+" productos activos ahora mismo";lv.hidden=false;const e=document.getElementById("bnd");e.textContent="Actualizado el "+fechas.sort().pop().split("-").reverse().join("/");e.hidden=false;banner();filtros();draw();alertas(!!(R[4]&&R[4].items&&R[4].items.length))});
