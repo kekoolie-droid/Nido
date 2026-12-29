@@ -142,7 +142,9 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 </style>
 <style>
 /* Banner: el destello lila se pasea por todo el banner, entra y sale por los bordes y va siempre por detrás */
-.bn{isolation:isolate;background:radial-gradient(55% 70% at 0 0,#47102f 0,rgba(71,16,47,0) 75%),#0d0a18}
+.bn{isolation:isolate;background:#0d0a18}
+.bn:after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-30%;top:-45%;width:60%;height:90%;background:radial-gradient(closest-side,rgba(105,22,66,.85),rgba(71,16,47,0));animation:granate 29s ease-in-out infinite;will-change:transform}
+@keyframes granate{0%,100%{transform:translate(0,0)}35%{transform:translate(60%,55%)}70%{transform:translate(125%,15%)}}
 .bn:before{content:"";position:absolute;z-index:-1;pointer-events:none;left:15%;top:0;width:70%;height:100%;background:radial-gradient(closest-side,rgba(116,48,200,.9),rgba(98,38,170,.45) 50%,rgba(98,38,170,0));animation:destello 22s ease-in-out infinite;will-change:transform}
 @keyframes destello{
 0%,100%{transform:translate(-75%,-40%)}
@@ -152,7 +154,7 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 60%{transform:translate(20%,-55%)}
 73%{transform:translate(-30%,5%) scale(1.25)}
 87%{transform:translate(-100%,48%)}}
-@media(prefers-reduced-motion:reduce){.bn:before{animation:none;transform:translate(45%,-38%)}}
+@media(prefers-reduced-motion:reduce){.bn:before{animation:none;transform:translate(45%,-38%)}.bn:after{animation:none}}
 </style>
 </head><body>
 <div class="bar"><div><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</a><nav style="margin-left:auto;display:flex;gap:10px;font-size:.82rem;font-weight:500"><a href="#top" style="color:#0066cc;text-decoration:none">Ofertas</a><a href="/cupones" style="color:#0066cc;text-decoration:none">Cupones</a></nav></div></div>
@@ -182,7 +184,7 @@ function quitar(){Object.assign(st,{cat:"",tienda:"",marca:"",tipo:"",min:0});sh
 const quieto=matchMedia("(prefers-reduced-motion: reduce)");
 function mezcla(z){const m=new Map;z.forEach(x=>{if(!m.has(x.b))m.set(x.b,[]);m.get(x.b).push(x)});const q=[...m.values()],out=[];for(let i=0;out.length<z.length;i++)q.forEach(a=>{if(a[i])out.push(a[i])});return out}
 function carrusel(s,i,L){const r=s.querySelector(".og"),h=s.querySelector("h2"),cola=L.slice(),nodos=new Map,VENTANA=12;
-const nodo=x=>{let a=nodos.get(x);if(!a){a=card(x);nodos.set(x,a)}return a};
+const nodo=x=>{let a=nodos.get(x);if(!a){a=card(x);nodos.set(x,a);a._relevo=v=>{let y;while((y=cola.shift())&&y.mal);if(!y){v.remove();return}const n=nodo(y);n.querySelector("img").loading="eager";v.replaceWith(n)}}return a};
 const mas=n=>{while(n>0&&cola.length){const x=cola.shift();if(!x.mal){r.append(nodo(x));n--}}};
 mas(VENTANA);
 r.addEventListener("scroll",()=>{if(r.scrollWidth-r.scrollLeft-r.clientWidth<700)mas(6)},{passive:true});
@@ -203,7 +205,7 @@ r.scrollLeft=de;const t0=performance.now();
 const mueve=t=>{const u=Math.min(1,Math.max(0,(t-t0)/1100)),f=u<.5?2*u*u:1-Math.pow(2-2*u,2)/2;r.scrollLeft=de+(a-de)*f;if(u<1)anim=requestAnimationFrame(mueve);else r.style.scrollSnapType=""};anim=requestAnimationFrame(mueve)},2400)}
 // Una oferta sin foto no se enseña: se quita de la web y de los contadores.
 let recuento=0;
-function sinFoto(x){if(x.mal||!navigator.onLine)return;x.mal=true;const k=I.indexOf(x);if(k>=0)I.splice(k,1);document.querySelectorAll("a.oc,a.bn-c").forEach(a=>{if(a._x===x)a.remove()});clearTimeout(recuento);recuento=setTimeout(recuenta,300)}
+function sinFoto(x){if(x.mal||!navigator.onLine)return;x.mal=true;const k=I.indexOf(x);if(k>=0)I.splice(k,1);document.querySelectorAll("a.oc,a.bn-c").forEach(a=>{if(a._x!==x)return;const p=a.parentElement;if(a._relevo)a._relevo(a);else{a.remove();if(p&&p._relevo)p._relevo()}});clearTimeout(recuento);recuento=setTimeout(recuenta,300)}
 function recuenta(){const n=k=>I.filter(x=>!k||x.cat===k).length;
 fl.querySelectorAll(".chips button").forEach(b=>b.querySelector("small").textContent=num(n(b.dataset.k)));
 fl.querySelectorAll("select").forEach(s=>{const m=cuenta(s.dataset.f==="marca"?"b":s.dataset.f);[...s.options].forEach(o=>o.textContent=o.textContent.replace(/\([\d.]+\)$/,"("+num(o.value?m.get(o.value)||0:I.length)+")"))});
@@ -213,11 +215,11 @@ function draw(){fl.querySelectorAll(".chips button").forEach(b=>b.setAttribute("
 if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,[],"og",{n:z.length,cat:k});c.append(s);carrusel(s,c.children.length-1,mezcla(z))}})}
 else{const L=I.filter(x=>(!st.cat||x.cat===st.cat)&&(!st.tienda||x.tienda===st.tienda)&&(!st.marca||x.b===st.marca)&&(!st.tipo||x.tipo===st.tipo)&&(!st.min||pc(x)>=st.min)).sort((a,b)=>pc(b)-pc(a));
 if(!L.length){const e=el("div","emp","No hay productos con estos filtros.");const b=el("button","","Quitar filtros");b.type="button";b.onclick=quitar;e.append(el("br"),b);c.append(e);return}
-const s=sec((st.cat||"Resultados")+" · "+num(L.length),L.slice(0,shown),"gr");if(L.length>shown){const m=el("button","mas","Ver más ("+num(L.length-shown)+")");m.type="button";m.onclick=()=>{const g=s.querySelector(".gr");L.slice(shown,shown+48).forEach(x=>g.append(card(x)));shown+=48;if(L.length>shown)m.textContent="Ver más ("+num(L.length-shown)+")";else m.remove()};s.append(m)}c.append(s)}
+const s=sec((st.cat||"Resultados")+" · "+num(L.length),L.slice(0,shown),"gr");s.querySelector(".gr")._relevo=()=>{const g=s.querySelector(".gr");while(shown<L.length){const y=L[shown++];if(!y.mal){g.append(card(y));break}}};if(L.length>shown){const m=el("button","mas","Ver más ("+num(L.length-shown)+")");m.type="button";m.onclick=()=>{const g=s.querySelector(".gr");L.slice(shown,shown+48).forEach(x=>g.append(card(x)));shown+=48;if(L.length>shown)m.textContent="Ver más ("+num(L.length-shown)+")";else m.remove()};s.append(m)}c.append(s)}
 const nt=el("p","ofn",D.join(" ")+" Enlaces de afiliado: recibimos una comisión si compras, sin coste extra para ti.");nt.style.cssText="max-width:900px;margin:12px auto 0;padding:0 16px";c.append(nt)}
 const D=[];
 function bnCard(x,copy){const a=document.createElement("a");a.className="bn-c";a.href=x.l;a.target="_blank";a.rel="sponsored noopener";if(copy){a.tabIndex=-1;a.setAttribute("aria-hidden","true")}const t=(n,cl,txt)=>{const e=document.createElement(n);e.className=cl;e.textContent=txt;return e};const im=document.createElement("img");im.src=im.dataset.u=x.i.replace("w=200&h=200","w=400&h=400");vigila(im,x);a._x=x;im.alt=x.n;im.width=im.height=160;const p=t("span","bn-p",eur(x.p));p.append(t("s","",eur(x.o)));a.append(t("span","bn-off","-"+pc(x)+"%"),im,t("span","bn-br",x.b||""),t("span","bn-n",x.n),p,t("span","bn-save","Ahorras "+eur((x.o-x.p).toFixed(2))));return a}
-function banner(){const r=document.getElementById("bnr"),f=document.getElementById("bnf"),btn=document.getElementById("bnb"),n={},top=[];I.filter(x=>x.o).sort((a,b)=>pc(b)-pc(a)).forEach(x=>{n[x.b]=(n[x.b]||0)+1;if(n[x.b]<=2&&top.length<10)top.push(x)});if(!top.length){r.hidden=true;r.style.display="none";return}top.forEach(x=>r.append(bnCard(x)));top.forEach(x=>r.append(bnCard(x,1)));f.hidden=false;
+function banner(){const r=document.getElementById("bnr"),f=document.getElementById("bnf"),btn=document.getElementById("bnb"),n={},top=[];I.filter(x=>x.o).sort((a,b)=>pc(b)-pc(a)).forEach(x=>{n[x.b]=(n[x.b]||0)+1;if(n[x.b]<=2&&top.length<10)top.push(x)});if(!top.length){r.hidden=true;r.style.display="none";return}const reserva=I.filter(x=>x.o&&!top.includes(x)).sort((a,b)=>pc(b)-pc(a)),cambio=new Map;const pon=(x,copia)=>{const a=bnCard(x,copia);a._relevo=v=>{if(!cambio.has(x)){let y;while((y=reserva.shift())&&y.mal);cambio.set(x,y)}const y=cambio.get(x);if(y)v.replaceWith(pon(y,copia));else v.remove()};return a};top.forEach(x=>r.append(pon(x)));top.forEach(x=>r.append(pon(x,1)));f.hidden=false;
 let stop=matchMedia("(prefers-reduced-motion: reduce)").matches,hover=false,focus=false,until=0,pos=0,last=0;const label=()=>btn.textContent=stop?"Mover":"Pausar";label();btn.onclick=()=>{stop=!stop;label()};
 r.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});r.addEventListener("pointerleave",()=>hover=false);r.addEventListener("focusin",()=>focus=true);r.addEventListener("focusout",()=>focus=false);["touchstart","touchmove","touchend","wheel"].forEach(k=>r.addEventListener(k,()=>until=performance.now()+3000,{passive:true}));
 const step=t=>{const dt=Math.min(50,t-last);last=t;if(stop||hover||focus||t<until){pos=r.scrollLeft}else{if(Math.abs(r.scrollLeft-pos)>2)pos=r.scrollLeft;const half=r.children[top.length].offsetLeft-r.children[0].offsetLeft;pos+=dt*.04;if(pos>=half)pos-=half;r.scrollLeft=pos}requestAnimationFrame(step)};requestAnimationFrame(step)}
