@@ -27,10 +27,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const res = (o, s, cache) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": cache || "no-store" } });
   if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.EBAY_CAMPAIGN_ID) return res({ error: "sin configurar" }, 503);
   // Caché de 30 min en Cloudflare para no gastar el cupo diario de la API con cada visita.
-  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=3", request.url));
+  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=4", request.url));
   try {
     const guardado = cache && clave && (await cache.match(clave));
     if (guardado) return guardado;
+    // Sigue calculando y guarda la caché aunque la portada deje de esperar.
+    const trabajo = (async () => {
     const a = await token(env);
     if (!a) return res({ error: "sin token" }, 502);
     const headers = {
@@ -40,7 +42,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     };
     const filtro = encodeURIComponent("buyingOptions:{FIXED_PRICE},conditionIds:{1000}");
     const grupos = await Promise.all(BUSCAR.map(async ([q, cat, max]) => {
-      const d = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=50&filter=" + filtro + "&q=" + encodeURIComponent(q), { headers })
+      const d = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=200&filter=" + filtro + "&q=" + encodeURIComponent(q), { headers })
         .then((r) => r.json()).catch(() => ({}));
       return (d.itemSummaries || []).flatMap((i) => {
         const m = i.marketingPrice, pct = m && parseFloat(m.discountPercentage);
@@ -52,9 +54,12 @@ export async function onRequestGet({ request, env, waitUntil }) {
     }));
     const vistos = new Set();
     const items = grupos.flat().filter((x) => !vistos.has(x.l) && vistos.add(x.l));
-    const salida = res({ fecha: new Date().toISOString().slice(0, 10), tienda: "eBay", items }, 200, "public, max-age=1800");
+    const salida = res({ fecha: new Date().toISOString().slice(0, 10), tienda: "eBay", items }, 200, "public, max-age=3600");
     if (cache && clave && items.length) waitUntil(cache.put(clave, salida.clone()));
     return salida;
+    })();
+    if (waitUntil) waitUntil(trabajo.catch(() => {}));
+    return await trabajo;
   } catch (e) {
     return res({ error: "fallo" }, 502);
   }
