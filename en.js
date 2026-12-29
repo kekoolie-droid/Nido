@@ -9,7 +9,7 @@ const D={
 "Enlaces de afiliado · los precios pueden cambiar en la tienda":"Affiliate links · prices may change at the shop",
 "Cupones activos":"Active coupons","Ver todos los cupones →":"See all coupons →","Enlaces de afiliado. Revisa las condiciones de cada cupón en la tienda.":"Affiliate links. Check the terms of each coupon at the shop.",
 "Actualizado cada día":"Updated daily","Todos":"All","Todas":"All","Todas las tiendas":"All shops","Todas las marcas":"All brands","Todos los tipos":"All types","⚡ Descuento mínimo":"⚡ Minimum discount",
-"Resultados":"Results","Tu alerta":"Your alert","Cómo funciona UnBuenPrecio":"How UnBuenPrecio works","Mejores descuentos":"Best discounts",
+"Cargando…":"Loading…","Resultados":"Results","Tu alerta":"Your alert","Cómo funciona UnBuenPrecio":"How UnBuenPrecio works","Mejores descuentos":"Best discounts",
 // Categorías y tipos
 "Zapatillas":"Sneakers","Ropa deportiva":"Sportswear","Moda urbana":"Streetwear","Joyería":"Jewellery","Perfumes":"Perfumes","Belleza y hogar":"Beauty & home","Hogar y agua":"Home & water","Salud":"Health","Movilidad eléctrica":"E-mobility","Electrónica":"Electronics","Electrodomésticos":"Appliances","Muebles y hogar":"Furniture & home","Juguetes y bebé":"Toys & baby","Mascotas":"Pets","Gourmet":"Gourmet","Otros":"Other",
 "Botas de fútbol":"Football boots","Chanclas y sandalias":"Flip-flops & sandals","Chaquetas y abrigos":"Jackets & coats","Sudaderas y jerséis":"Hoodies & sweaters","Camisetas y polos":"T-shirts & polos","Pantalones":"Trousers & shorts","Relojes":"Watches","Anillos y alianzas":"Rings & wedding bands","Pendientes":"Earrings","Pulseras":"Bracelets","Collares y colgantes":"Necklaces & pendants","Perfumes y colonias":"Perfumes & colognes","Patinetes y bicis":"Scooters & bikes",
@@ -66,7 +66,7 @@ const R=[
 [/^(.+) \(([\d.]+)\)$/,(m,a,n)=>tr(a)+" ("+n+")"],
 [/^([\d.]+) productos activos ahora mismo$/,"$1 products live right now"],[/^Actualizado el (\S+)$/,"Updated $1"],
 [/^Ahorras (.+)$/,"You save $1"],[/^(\d+) % o más$/,"$1% or more"],
-[/^(.+) · ([\d.]+)$/,(m,a,n)=>tr(a)+" · "+n],
+[/^(.+) · ([\d.]+\+?)$/,(m,a,n)=>tr(a)+" · "+n],
 [/Precios según (.+?) a fecha (\d\d\/\d\d\/\d{4}); pueden cambiar o agotarse\./g,"Prices from $1 as of $2; they may change or sell out."],
 [/Enlaces de afiliado: recibimos una comisión si compras, sin coste extra para ti\./,"Affiliate links: we earn a commission if you buy, at no extra cost to you."],
 [/según cada tienda|from cada tienda/g,"from each shop"],[/Waterdrop y Omara/g,"Waterdrop and Omara"],

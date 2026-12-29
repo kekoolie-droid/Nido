@@ -203,13 +203,21 @@ const eur=v=>String(v).replace(".",",")+" €",pc=x=>x.o?Math.round((1-x.p/x.o)*
 const fd=d=>"Precios según "+d.tienda+" a fecha "+d.fecha.split("-").reverse().join("/")+"; pueden cambiar o agotarse.";
 const el=(n,cl,t)=>{const e=document.createElement(n);if(cl)e.className=cl;if(t!=null)e.textContent=t;return e};
 function card(x){const a=el("a","oc");a.href=x.l;a.target="_blank";a.rel="sponsored noopener";const im=el("img");im.loading="lazy";im.src=im.dataset.u=x.i;im.alt=x.n;vigila(im,x);a._x=x;const b=el("b","",eur(x.p));a.append(im,el("i","br",x.b),el("span","",x.n),b);if(x.o){b.append(el("s","",eur(x.o)));a.append(el("u","","Ahorras "+eur((x.o-x.p).toFixed(2))));a.prepend(el("em","","-"+pc(x)+"%"))}a.append(el("span","vo",x.o?"Ver oferta":"Ver producto"));return a}
+// Resto de ofertas en /datos/ (índice + trozos por categoría): suman en los contadores y se piden solo al entrar en su categoría.
+let IDX=null;const RESTO={},EST={},seen=new Set,marcas={};
+const total=k=>I.reduce((n,x)=>n+(!k||x.cat===k?1:0),0)+(k?RESTO[k]||0:Object.values(RESTO).reduce((a,b)=>a+b,0));
+function mete(items,tienda,extra){items.forEach(x=>{if(!x.l||!x.n||!x.p||seen.has(x.l))return;seen.add(x.l);x.tienda=x.t||(tienda.includes(",")?x.b:tienda);const b=x.b||x.tienda,k=b.toLowerCase();x.b=marcas[k]=marcas[k]||b.charAt(0).toUpperCase()+b.slice(1);x.cat=x.cat||CAT[x.b]||CAT[x.tienda]||CAT[k]||"Otros";if(x.cat==="d")x.cat=/zapatilla|sneaker|\bbotas?\b/i.test(x.n)?"Zapatillas":"Ropa deportiva";x.tipo=x.cat==="Perfumes"?"Perfumes y colonias":(TIPOS.find(t=>t[1].test(x.n))||[""])[0];if(extra)x.extra=true;I.push(x)})}
+const quedan=cat=>{const c=IDX&&IDX.cats[cat],e=EST[cat]||{i:0};return!!c&&e.i<c.f.length};
+function trozo(cat){const e=EST[cat]||(EST[cat]={i:0,p:null,min:100});if(e.p)return e.p;if(!quedan(cat))return Promise.resolve();const f=IDX.cats[cat].f;
+return e.p=fetch("/datos/"+f[e.i]).then(r=>r.ok?r.json():Promise.reject()).then(d=>{e.i++;e.p=null;if(d.items.length)e.min=Math.min(...d.items.map(pc));mete(d.items,"cada tienda",true);RESTO[cat]=e.i<f.length?Math.max(0,(RESTO[cat]||0)-d.items.length):0;recuenta()},err=>{e.p=null;throw err})}
 function sec(t,items,cls,more){const e=el("section","sec"),h=el("h2");h.append(t);if(more){const m=el("button","","Ver todas ("+num(more.n)+")");m.type="button";m.dataset.cat=more.cat;m.onclick=()=>{st.cat=more.cat;shown=48;draw();fl.scrollIntoView()};h.append(m)}const g=el("div",cls);items.forEach(x=>g.append(card(x)));e.append(h,g);return e}
 function cuenta(k){const m=new Map;I.forEach(x=>{if(x[k])m.set(x[k],(m.get(x[k])||0)+1)});return m}
 function filtros(){fl.textContent="";fl.append(el("span","upd","Actualizado cada día"));
-const chips=el("div","chips"),m=cuenta("cat");[["",I.length],...ORDEN.filter(k=>m.has(k)).map(k=>[k,m.get(k)])].forEach(([k,n])=>{const b=el("button");b.type="button";b.dataset.k=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.Otros)+'"/></svg>';b.append(k||"Todos",el("small","",num(n)));b.onclick=()=>{st.cat=k;shown=48;draw()};chips.append(b)});
-const sels=el("div","sels");[["tienda","Todas las tiendas"],["marca","Todas las marcas"],["tipo","Todos los tipos"]].forEach(([key,all])=>{const prop=key==="marca"?"b":key,s=el("select"),m=cuenta(prop);s.setAttribute("aria-label",all);s.dataset.f=key;const o0=el("option","",all+" ("+num(I.length)+")");o0.value="";s.append(o0);[...m.keys()].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"})).forEach(k=>{const o=el("option","",k+" ("+num(m.get(k))+")");o.value=k;s.append(o)});s.onchange=()=>{st[key]=s.value;shown=48;draw()};sels.append(s)});
+const chips=el("div","chips"),m=cuenta("cat");[["",total("")],...ORDEN.filter(k=>m.has(k)||RESTO[k]).map(k=>[k,total(k)])].forEach(([k,n])=>{const b=el("button");b.type="button";b.dataset.k=k;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.Otros)+'"/></svg>';b.append(k||"Todos",el("small","",num(n)));b.onclick=()=>{st.cat=k;shown=48;draw()};chips.append(b)});
+const sels=el("div","sels");[["tienda","Todas las tiendas"],["marca","Todas las marcas"],["tipo","Todos los tipos"]].forEach(([key,all])=>{const s=el("select");s.setAttribute("aria-label",all);s.dataset.f=key;s.dataset.todas=all;opciones(s);s.onchange=()=>{st[key]=s.value;shown=48;draw()};sels.append(s)});
 const d=el("div","dto");d.innerHTML='<label for="min">⚡ Descuento mínimo <output id="minv">Todos</output></label><input id="min" type="range" min="0" max="70" step="5" value="0"><div><span>0 %</span><span>70 %</span></div>';
 fl.append(chips,sels,d);d.querySelector("input").oninput=e=>{st.min=+e.target.value;d.querySelector("output").textContent=st.min?st.min+" % o más":"Todos";shown=48;draw()};fl.hidden=false}
+function opciones(s){const key=s.dataset.f,m=cuenta(key==="marca"?"b":key);s.textContent="";const o0=el("option","",s.dataset.todas+" ("+num(total(""))+")");o0.value="";s.append(o0);[...m.keys()].sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"})).forEach(k=>{const o=el("option","",k+" ("+num(m.get(k))+")");o.value=k;s.append(o)});s.value=st[key]}
 function quitar(){Object.assign(st,{cat:"",tienda:"",marca:"",tipo:"",min:0});shown=48;filtros();draw()}
 // Carruseles de categoría: pasan por TODAS sus ofertas, de tarjeta en tarjeta, y paran siempre con tarjetas enteras.
 const quieto=matchMedia("(prefers-reduced-motion: reduce)");
@@ -237,16 +245,28 @@ const mueve=t=>{const u=Math.min(1,Math.max(0,(t-t0)/1100)),f=u<.5?2*u*u:1-Math.
 // Una oferta sin foto no se enseña: se quita de la web y de los contadores.
 let recuento=0;
 function sinFoto(x){if(x.mal||!navigator.onLine)return;x.mal=true;const k=I.indexOf(x);if(k>=0)I.splice(k,1);document.querySelectorAll("a.oc,a.bn-c").forEach(a=>{if(a._x!==x)return;const p=a.parentElement;if(a._relevo)a._relevo(a);else{a.remove();if(p&&p._relevo)p._relevo()}});clearTimeout(recuento);recuento=setTimeout(recuenta,300)}
-function recuenta(){const n=k=>I.filter(x=>!k||x.cat===k).length;
-fl.querySelectorAll(".chips button").forEach(b=>b.querySelector("small").textContent=num(n(b.dataset.k)));
-fl.querySelectorAll("select").forEach(s=>{const m=cuenta(s.dataset.f==="marca"?"b":s.dataset.f);[...s.options].forEach(o=>o.textContent=o.textContent.replace(/\([\d.]+\)$/,"("+num(o.value?m.get(o.value)||0:I.length)+")"))});
-c.querySelectorAll("h2 button[data-cat]").forEach(b=>b.textContent="Ver todas ("+num(n(b.dataset.cat))+")")}
+function recuenta(){fl.querySelectorAll(".chips button").forEach(b=>b.querySelector("small").textContent=num(total(b.dataset.k)));
+fl.querySelectorAll("select").forEach(opciones);
+c.querySelectorAll("h2 button[data-cat]").forEach(b=>b.textContent="Ver todas ("+num(total(b.dataset.cat))+")")}
 function vigila(im,x){let v=0;im.onload=()=>{im.style.visibility=""};im.onerror=()=>{im.style.visibility="hidden";if(v<2)setTimeout(()=>{im.removeAttribute("src");im.loading="eager";im.src=im.dataset.u},++v*4000);else sinFoto(x)}}
 function draw(){fl.querySelectorAll(".chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.cat));c.textContent="";const act=st.cat||st.tienda||st.marca||st.tipo||st.min;
-if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,[],"og",{n:z.length,cat:k});c.append(s);carrusel(s,c.children.length-1,mezcla(z))}})}
-else{const L=I.filter(x=>(!st.cat||x.cat===st.cat)&&(!st.tienda||x.tienda===st.tienda)&&(!st.marca||x.b===st.marca)&&(!st.tipo||x.tipo===st.tipo)&&(!st.min||pc(x)>=st.min)).sort((a,b)=>pc(b)-pc(a));
-if(!L.length){const e=el("div","emp","No hay productos con estos filtros.");const b=el("button","","Quitar filtros");b.type="button";b.onclick=quitar;e.append(el("br"),b);c.append(e);return}
-const s=sec((st.cat||"Resultados")+" · "+num(L.length),L.slice(0,shown),"gr");s.querySelector(".gr")._relevo=()=>{const g=s.querySelector(".gr");while(shown<L.length){const y=L[shown++];if(!y.mal){g.append(card(y));break}}};if(L.length>shown){const m=el("button","mas","Ver más ("+num(L.length-shown)+")");m.type="button";m.onclick=()=>{const g=s.querySelector(".gr");L.slice(shown,shown+48).forEach(x=>g.append(card(x)));shown+=48;if(L.length>shown)m.textContent="Ver más ("+num(L.length-shown)+")";else m.remove()};s.append(m)}c.append(s)}
+if(!act){ORDEN.forEach(k=>{const z=I.filter(x=>x.cat===k&&!x.extra).sort((a,b)=>pc(b)-pc(a));if(z.length){const s=sec(k,[],"og",{n:total(k),cat:k});c.append(s);carrusel(s,c.children.length-1,mezcla(z))}})}
+else{const cat=st.cat,cumple=x=>(!st.cat||x.cat===st.cat)&&(!st.tienda||x.tienda===st.tienda)&&(!st.marca||x.b===st.marca)&&(!st.tipo||x.tipo===st.tipo)&&(!st.min||pc(x)>=st.min),vistos=new Set;
+const lista=()=>I.filter(x=>cumple(x)&&!x.mal&&!vistos.has(x)).sort((a,b)=>pc(b)-pc(a));
+// con descuento mínimo no hace falta seguir si el último trozo ya bajaba de él (vienen de mayor a menor)
+const hay=()=>!!cat&&quedan(cat)&&!(st.min&&EST[cat]&&EST[cat].min<st.min);
+const primero=hay()&&!(EST[cat]&&EST[cat].i);
+if(primero)trozo(cat).then(()=>{if(s.isConnected)draw()}).catch(()=>{});
+if(!lista().length&&!hay()){const e=el("div","emp","No hay productos con estos filtros.");const b=el("button","","Quitar filtros");b.type="button";b.onclick=quitar;e.append(el("br"),b);c.append(e);return}
+const solo=!!cat&&!st.tienda&&!st.marca&&!st.tipo&&!st.min,cuantos=()=>solo?num(total(cat)):num(lista().length+vistos.size)+(hay()?"+":"");
+const s=sec(cat||"Resultados",[],"gr"),g=s.querySelector(".gr"),h=s.querySelector("h2"),m=el("button","mas");m.type="button";c.append(s);
+const pon=n=>{lista().slice(0,n).forEach(x=>{vistos.add(x);g.append(card(x))})};
+const rotula=()=>{h.textContent=(cat||"Resultados")+" · "+cuantos();const q=solo?total(cat)-vistos.size:lista().length;m.disabled=false;m.textContent=q>0?"Ver más ("+num(q)+")":"Ver más";if(q>0||hay()){if(!m.isConnected)s.append(m)}else m.remove()};
+const carga=async hasta=>{try{while(s.isConnected&&hay()&&lista().length<hasta)await trozo(cat)}catch(e){}};
+m.onclick=async()=>{m.disabled=true;m.textContent="Cargando…";await carga(48);if(!s.isConnected)return;pon(48);rotula();carga(48).then(()=>{if(s.isConnected)rotula()})};
+pon(48);rotula();g._relevo=()=>pon(1);
+// pocos resultados dentro de una categoría (tienda, marca…): se completa con los trozos siguientes
+if(!primero&&vistos.size<48&&hay()){m.disabled=true;m.textContent="Cargando…";(async()=>{try{while(s.isConnected&&hay()&&vistos.size<48){await trozo(cat);if(s.isConnected)pon(48-vistos.size)}}catch(e){}if(!s.isConnected)return;if(!vistos.size&&!hay()){draw();return}rotula()})()}}
 c.append(nota())}
 const D=[];
 function nota(){const nt=el("p","ofn",D.join(" ")+" Enlaces de afiliado: recibimos una comisión si compras, sin coste extra para ti.");nt.style.cssText="max-width:900px;margin:12px auto 0;padding:0 16px";return nt}
@@ -270,7 +290,7 @@ const huella=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.cha
 function leeAlertas(){try{const a=JSON.parse(localStorage.getItem(CLAVE)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id&&Array.isArray(x.visto)):[]}catch(e){return[]}}
 function grabaAlertas(a){try{localStorage.setItem(CLAVE,JSON.stringify(a));setTimeout(()=>sincroniza().catch(()=>{}),0);return true}catch(e){return false}}
 function casa(a,x){if(a.cat&&x.cat!==a.cat)return false;if(a.max&&!(+x.p<=a.max))return false;if(a.q){const t=llano(x.n+" "+x.b+" "+x.tienda);return llano(a.q).split(" ").filter(Boolean).every(w=>t.includes(" "+w))}return true}
-const cuadran=a=>I.filter(x=>casa(a,x));
+const cuadran=a=>I.filter(x=>!x.extra&&casa(a,x));
 const nuevas=(a,L)=>{const v=new Set(a.visto);return L.filter(x=>!v.has(huella(x.l)))};
 function visto(a,L){const v=new Set(a.visto);L.forEach(x=>v.add(huella(x.l)));a.visto=[...v].slice(-6000);if(conEbay)a.ebay=true}
 const resumen=a=>[a.cat||"Todas las categorías",a.q&&"«"+a.q+"»",a.max&&"hasta "+eur(a.max)].filter(Boolean).join(" · ");
@@ -365,9 +385,10 @@ function avisos(zona,crear,msg){
   };
   if(puede&&activo()!==null)suscripcion().then(s=>{if(!s){marca(null);pinta()}else sincroniza().catch(()=>{})});
 }
-Promise.all(["/catalogo.json","/catalogo2.json","/ofertas.json","/ofertas2.json","/ofertas3.json","/api/ebay"].map(u=>fetch(u,u==="/api/ebay"&&AbortSignal.timeout?{signal:AbortSignal.timeout(3000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null))).then(R=>{const seen=new Set,marcas={},fechas=[];R.forEach(d=>{if(!d||Date.now()-new Date(d.fecha)>7*864e5)return;const f=fd(d);if(!D.includes(f))D.push(f);fechas.push(d.fecha);d.items.forEach(x=>{if(!x.l||!x.n||!x.p||seen.has(x.l))return;seen.add(x.l);x.tienda=x.t||(d.tienda.includes(",")?x.b:d.tienda);const b=x.b||x.tienda,k=b.toLowerCase();x.b=marcas[k]=marcas[k]||b.charAt(0).toUpperCase()+b.slice(1);x.cat=x.cat||CAT[x.b]||CAT[x.tienda]||CAT[k]||"Otros";if(x.cat==="d")x.cat=/zapatilla|sneaker|\bbotas?\b/i.test(x.n)?"Zapatillas":"Ropa deportiva";x.tipo=x.cat==="Perfumes"?"Perfumes y colonias":(TIPOS.find(t=>t[1].test(x.n))||[""])[0];I.push(x)})});
+Promise.all(["/catalogo.json","/catalogo2.json","/ofertas.json","/ofertas2.json","/ofertas3.json","/api/ebay","/datos/indice.json"].map(u=>fetch(u,u==="/api/ebay"&&AbortSignal.timeout?{signal:AbortSignal.timeout(3000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null))).then(R=>{const idx=R.pop(),fechas=[],vale=d=>d&&!(Date.now()-new Date(d.fecha)>7*864e5);R.forEach(d=>{if(!vale(d))return;const f=fd(d);if(!D.includes(f))D.push(f);fechas.push(d.fecha);mete(d.items,d.tienda)});
+if(vale(idx)&&idx.cats){IDX=idx;Object.entries(idx.cats).forEach(([k,v])=>{if(v.f&&v.f.length)RESTO[k]=v.n});const f=fd({tienda:"cada tienda",fecha:idx.fecha});if(!D.includes(f))D.push(f);fechas.push(idx.fecha)}
 if(!I.length){document.getElementById("bnr").style.display="none";c.innerHTML='<div class="emp">Ahora mismo no podemos cargar las ofertas. Vuelve en unos minutos.</div>';return}
-const lv=document.getElementById("live");lv.textContent=num(I.length)+" productos activos ahora mismo";lv.hidden=false;const e=document.getElementById("bnd");e.textContent="Actualizado el "+fechas.sort().pop().split("-").reverse().join("/");e.hidden=false;banner();filtros();draw();alertas(!!(R[5]&&R[5].items&&R[5].items.length));busca()});
+const lv=document.getElementById("live");lv.textContent=num(total(""))+" productos activos ahora mismo";lv.hidden=false;const e=document.getElementById("bnd");e.textContent="Actualizado el "+fechas.sort().pop().split("-").reverse().join("/");e.hidden=false;banner();filtros();draw();alertas(!!(R[5]&&R[5].items&&R[5].items.length));busca()});
 </script><script>
 // Cupones de la portada: se leen de /cupones (uno por tienda, con código y sin caducar).
 fetch("/cupones").then(r=>r.ok?r.text():"").then(t=>{const doc=new DOMParser().parseFromString(t,"text/html"),hoy=new Date().toISOString().slice(0,10),g=document.getElementById("cug");const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x)e.textContent=x;return e};
