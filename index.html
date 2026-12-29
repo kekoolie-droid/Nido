@@ -325,7 +325,11 @@ function avisos(zona,crear,msg){
     try{
       if(activo()!==null){const ok=await quitaPush();pinta();t.textContent=ok?"Listo: ya no te avisaremos y hemos borrado tus datos del servicio.":"Listo: ya no te avisaremos. Tus datos se borrarán del servicio en el próximo envío.";return}
       if(!prefs().length){crear();msg.textContent="Primero guarda una alerta con lo que te interesa y después pulsa «Avisarme».";return}
-      if(await Notification.requestPermission()!=="granted"){t.textContent="No has dado permiso. Puedes activarlo en los ajustes de notificaciones del navegador.";return}
+      if(Notification.permission!=="granted"){
+        t.textContent="Falta tu permiso: pulsa «Permitir» en la ventanita del navegador. Si no la ves, pulsa el icono que hay junto a la dirección de la web (arriba) y activa «Notificaciones».";
+        const p=Notification.permission==="denied"?"denied":await Notification.requestPermission();
+        if(p!=="granted"){t.textContent=p==="denied"?"Las notificaciones de esta web están bloqueadas. Pulsa el icono que hay junto a la dirección (arriba), activa «Notificaciones», recarga la página y vuelve a pulsar «Avisarme».":"Todavía no has dado permiso. Pulsa «Avisarme» otra vez y elige «Permitir».";return}
+      }
       t.textContent="Activando…";
       const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
       const clave=(await fetch(API+"clave").then(r=>r.json())).clave;
