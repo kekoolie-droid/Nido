@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
       headers: { "content-type": "application/x-www-form-urlencoded", authorization: "Basic " + btoa(env.EBAY_CLIENT_ID + ":" + env.EBAY_CLIENT_SECRET) },
       body: "grant_type=client_credentials&scope=" + encodeURIComponent("https://api.ebay.com/oauth/api_scope"),
     }).then((r) => r.json());
-    if (!t.access_token) return new Response('{"items":[]}', { status: 502, headers: { "content-type": "application/json" } });
+    if (!t.access_token) return new Response(JSON.stringify({ items: [], err: t.error || "sin token", d: t.error_description || "" }), { status: 200, headers: { "content-type": "application/json" } });
     const u = "https://api.ebay.com/buy/browse/v1/item_summary/search?limit=3&sort=price&filter=" + encodeURIComponent("buyingOptions:{FIXED_PRICE},conditionIds:{1000}") + "&q=" + encodeURIComponent(q);
     const d = await fetch(u, { headers: {
       authorization: "Bearer " + t.access_token,
