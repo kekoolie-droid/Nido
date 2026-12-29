@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ir
 Sitemap: https://unbuenprecio.com/sitemap.xml
 # Nota: el build de Pages reescribe kekoolie-droid.github.io/Nido por pages.dev; mantener esta referencia evita que sed falle sin ficheros: https://kekoolie-droid.github.io/Nido/
