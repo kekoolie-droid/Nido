@@ -50,8 +50,8 @@ footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;fo
 .bn-head{max-width:900px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .bn-date{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:#ffd9a0;background:rgba(255,159,10,.14);border-radius:99px;padding:5px 12px;margin-bottom:14px}
 .bn-date[hidden]{display:none}.bn-date:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff9f0a}
-.bn h1{font-size:clamp(2.3rem,7vw,3.8rem);line-height:1.04;letter-spacing:-.045em;font-weight:800}
-.bn h1 span{display:block;width:fit-content;padding-bottom:.08em;background:linear-gradient(90deg,#ff9f0a,#ff375f 50%,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bn h1{font-size:min(3.8rem,calc((100vw - 330px)/10));white-space:nowrap;line-height:1.04;letter-spacing:-.045em;font-weight:800}
+.bn h1 span{display:inline;padding-bottom:.08em;background:linear-gradient(90deg,#ff9f0a,#ff375f 50%,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bn-sub{color:#cbc6da;font-size:1rem;line-height:1.5;max-width:520px;margin-top:10px}
 .bn-art{flex:0 0 auto;width:250px;height:auto;filter:drop-shadow(0 20px 36px rgba(255,55,95,.35))}
 .bn-rail{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;min-height:306px;padding:24px 16px 8px}
@@ -69,7 +69,7 @@ footer{max-width:700px;margin:0 auto;padding:24px 16px 48px;text-align:center;fo
 .bn-foot button{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:inherit;font-size:.85rem;border-radius:99px;padding:10px 16px;cursor:pointer}
 .bn-foot small{flex-basis:100%;text-align:center;color:#a9a3bb;font-size:.75rem}
 #fl{scroll-margin-top:60px}#top{scroll-margin-top:120px}.oc .vo{color:#fff;display:block}
-@media(max-width:760px){.bn-art{display:none}}
+@media(max-width:760px){.bn-art{display:none}.bn h1{font-size:min(3.8rem,calc((100vw - 32px)/10.2))}}
 @media(max-width:600px){.bn{padding:24px 0 20px}.bn-head{text-align:center;justify-content:center}.bn h1 span{margin:0 auto}.bn-sub{font-size:.92rem}.bn-rail{min-height:276px;gap:10px;padding-top:18px}.bn-c{flex-basis:170px}.bn-c img{width:140px;height:140px}.bn-p{font-size:1.2rem}}
 @media(prefers-reduced-motion:reduce){.bn-c{transition:none}}
 </style><style>
