@@ -2,15 +2,15 @@
 <html lang="es"><head><meta name="mitgo-verification" content="eaef6c34-76ac-4fc0-9a97-a2131c9c57f6" /><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo-512.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="canonical" href="https://unbuenprecio.com/">
-<meta property="og:title" content="UnBuenPrecio · ofertas verificadas con precio anterior real">
+<meta property="og:title" content="Ofertas, chollos y cupones descuento | UnBuenPrecio"><meta property="og:image" content="https://unbuenprecio.com/logo-512.png"><meta name="twitter:card" content="summary">
 <meta property="og:description" content="Ofertas de tiendas afiliadas con precio actual y precio anterior publicado por la tienda. Sin precios inventados.">
 <meta property="og:url" content="https://unbuenprecio.com/">
 <meta property="og:site_name" content="UnBuenPrecio">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<title>UnBuenPrecio · ofertas verificadas con precio anterior real</title>
-<meta name="description" content="Ofertas de tiendas afiliadas con precio actual y precio anterior publicado por la tienda. Sin precios inventados.">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://unbuenprecio.com/#web","url":"https://unbuenprecio.com/","name":"UnBuenPrecio","inLanguage":"es-ES","description":"Ofertas de tiendas afiliadas con precio anterior real."},{"@type":"Organization","@id":"https://unbuenprecio.com/#org","name":"UnBuenPrecio","url":"https://unbuenprecio.com/"}]}</script>
+<title>Ofertas, chollos y cupones descuento | UnBuenPrecio</title>
+<meta name="description" content="Ofertas y chollos de tiendas afiliadas con precio anterior real, y cupones descuento vigentes: zapatillas, perfumes, joyería, electrónica y hogar.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://unbuenprecio.com/#web","url":"https://unbuenprecio.com/","name":"UnBuenPrecio","inLanguage":"es-ES","description":"Ofertas de tiendas afiliadas con precio anterior real."},{"@type":"Organization","@id":"https://unbuenprecio.com/#org","name":"UnBuenPrecio","url":"https://unbuenprecio.com/","logo":"https://unbuenprecio.com/logo-512.png"}]}</script>
 <style>
 *{box-sizing:border-box;margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;-webkit-font-smoothing:antialiased}
@@ -185,6 +185,7 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 <style>
 /* El recuadro de alertas llega hasta los bordes de la pantalla */
 .ale{max-width:none!important;margin-left:0!important;margin-right:0!important;border-radius:0!important;padding-left:max(16px,calc(50% - 414px))!important;padding-right:max(16px,calc(50% - 414px))!important}
+.sec h2{flex-wrap:wrap}
 </style>
 </head><body>
 <div class="bar"><div><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</a><nav style="margin-left:auto;display:flex;gap:10px;font-size:.82rem;font-weight:500"><a href="#top" style="color:#0066cc;text-decoration:none">Ofertas</a><a href="/cupones" style="color:#0066cc;text-decoration:none">Cupones</a></nav></div></div>
@@ -355,7 +356,7 @@ function avisos(zona,crear,msg){
       const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
       const clave=(await fetch(API+"clave").then(r=>r.json())).clave;
       const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(clave)});
-      await (await caches.open("ubp-avisos")).put("/alta",new Response(String(Date.now())));
+      await (await caches.open("ubp-avisos")).put("/alta",new Response(String(Date.now())));await (await caches.open("ubp-avisos")).put("/idioma",new Response(document.documentElement.lang));
       const p=prefs();
       try{await manda("alta",{endpoint:s.endpoint,alertas:p})}catch(e){await s.unsubscribe();throw e}
       marca(JSON.stringify(p));pinta()
