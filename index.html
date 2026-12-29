@@ -73,7 +73,7 @@ const EX=["correa para gato","mini proyector","dron con cámara","auriculares ga
 const E=encodeURIComponent;
 const D=(k,u)=>u+(k?"&i="+k:"");
 const S=[
-["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&tag=${TAG}`)]],0],
+["Amazon.es",1,(o)=>[["Ver el más barato",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=price-asc-rank&ref=nb_sb_noss&__mk_es_ES=ÅMÅŽÕÑ&tag=${TAG}${o.m?"&low-price="+o.m:""}`)],["Mejor valorados",D(o.k,`https://www.amazon.es/s?k=${o.x}&s=review-rank&ref=nb_sb_noss&__mk_es_ES=ÅMÅŽÕÑ&tag=${TAG}`)]],0],
 ["AliExpress",1,(o)=>[["Ver precios",`https://s.click.aliexpress.com/deep_link.htm?dl_target_url=${E(`https://es.aliexpress.com/wholesale?SearchText=${o.p}&SortType=price_asc${o.m?"&minPrice="+o.m:""}`)}&aff_short_key=_bNZGt2g4`]],1],
 ["Casa del Libro",0,(o)=>[["Ver precios",`https://www.casadellibro.com/?query=${o.p}`]],2],
 ["FNAC",0,(o)=>[["Ver precios",`https://www.fnac.es/SearchResult/ResultList.aspx?Search=${o.p}`]],2],
