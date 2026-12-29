@@ -1,3 +1,4 @@
+// UnBuenPrecio: claves EBAY_CLIENT_ID y EBAY_CLIENT_SECRET en Cloudflare Pages (secretos).
 // Precio real mas bajo en eBay.es con la Browse API (gratuita). Necesita las variables
 // EBAY_CLIENT_ID y EBAY_CLIENT_SECRET en Cloudflare Pages; sin ellas responde 503 y la web lo ignora.
 export async function onRequestGet({ request, env }) {
