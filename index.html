@@ -156,12 +156,36 @@ html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 87%{transform:translate(-100%,48%)}}
 @media(prefers-reduced-motion:reduce){.bn:before{animation:none;transform:translate(45%,-38%)}.bn:after{animation:none}}
 </style>
+<style>
+/* Alertas dentro del mismo banner */
+.ale .al-crear,.al-ok{border:0;border-radius:99px;padding:12px 24px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff9f0a,#ff375f);cursor:pointer}
+.ale [hidden]{display:none!important}
+.ale .al-zona{flex:1 0 100%;min-width:0}
+.ale .al-zona:empty{display:none}
+.al-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.al-form label{display:flex;flex-direction:column;gap:5px;flex:1 1 180px;min-width:0;font-size:.82rem;color:#cbc6da}
+.al-form select,.al-form input{width:100%;box-sizing:border-box;height:44px;border:1px solid #4a4660;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#101828}
+.al-b{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;padding:11px 18px;font:inherit;cursor:pointer}
+.ale .al-msg{color:#ffd9a0;margin-top:10px}
+.ale .al-msg:empty{display:none}
+.al-lista{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.al-lista li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.08);border-radius:16px;padding:12px 14px}
+.al-lista li p{flex:1 1 220px;margin:0;color:#fff;overflow-wrap:anywhere}
+.al-lista small{display:block;color:#cbc6da;font-size:.84rem}
+.al-lista small.al-hay{color:#ffb340;font-weight:700}
+.al-lista button{padding:8px 16px;font-size:.88rem}
+.al-nav{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.al-nav b{background:#e8245a;color:#fff;border-radius:99px;min-width:18px;padding:0 5px;font-size:.72rem;line-height:18px;text-align:center}
+.al-que{margin:0 4px 12px;color:#667085;font-size:.9rem}
+.oc.al-new:after{content:"Nueva";position:absolute;top:8px;right:8px;background:#101828;color:#fff;border-radius:99px;padding:3px 9px;font-size:.72rem;font-weight:700}
+.al-volver{display:block;margin:16px auto 0;border:1px solid #d0d5dd;background:#fff;color:#101828;border-radius:99px;padding:11px 22px;font:inherit;cursor:pointer}
+</style>
 </head><body>
 <div class="bar"><div><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</a><nav style="margin-left:auto;display:flex;gap:10px;font-size:.82rem;font-weight:500"><a href="#top" style="color:#0066cc;text-decoration:none">Ofertas</a><a href="/cupones" style="color:#0066cc;text-decoration:none">Cupones</a></nav></div></div>
 <section class="bn" aria-label="Mejores descuentos"><div class="bn-head"><div><p class="live" id="live" hidden></p><p class="bn-date" id="bnd" hidden></p><h1>Ofertas con <span>precio real</span></h1><p class="bn-sub">Productos de tiendas afiliadas con su precio actual y, si la tienda lo publica, el precio anterior. Solo mostramos lo que podemos comprobar.</p></div><svg class="bn-art" viewBox="0 0 250 210" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9f0a"/><stop offset=".5" stop-color="#ff375f"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><g transform="translate(150 80) rotate(16)" opacity=".55"><path d="M-44-52h62a12 12 0 0 1 9 4l44 44a12 12 0 0 1 0 17l-44 44a12 12 0 0 1-17 0l-58-58a12 12 0 0 1-4-9v-30a12 12 0 0 1 8-12z" fill="#7a3cc4"/><circle cx="-26" cy="-32" r="8" fill="#0d0a18"/></g><g transform="translate(108 112) rotate(-9)"><path d="M-78-84h96a18 18 0 0 1 13 5l66 66a18 18 0 0 1 0 26l-72 72a18 18 0 0 1-26 0l-82-82a18 18 0 0 1-6-13v-56a18 18 0 0 1 11-18z" fill="url(#bg1)"/><circle cx="-52" cy="-56" r="13" fill="#0d0a18"/><text x="4" y="34" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="92" fill="#fff">€</text></g></svg></div><div class="bn-rail" id="bnr"></div><div class="bn-foot" id="bnf" hidden><a href="#fl">Ver todas las ofertas ↓</a><button type="button" id="bnb">Pausar</button><small>Enlaces de afiliado · los precios pueden cambiar en la tienda</small></div></section>
 <section class="cu" id="cu" hidden aria-labelledby="cu-t"><div class="cu-h"><h2 id="cu-t">Cupones activos</h2><a href="/cupones">Ver todos los cupones →</a></div><div class="cu-g" id="cug"></div><small>Enlaces de afiliado. Revisa las condiciones de cada cupón en la tienda.</small></section><div class="fl" id="fl" hidden></div>
 <div id="top"></div><div id="c" aria-live="polite"></div>
-<section class="feat" aria-label="Cómo funciona UnBuenPrecio"><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><b>Revisión diaria</b><p>Actualizamos los catálogos de las tiendas cada día y retiramos lo que caduca.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.2 9.2h.01M14.8 14.8h.01"/></svg><b>Descuento real</b><p>Solo marcamos descuento frente al precio anterior que publica la propia tienda.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><b>Enlace directo a la tienda</b><p>Compras en la web oficial de la tienda, nunca en la nuestra.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><b>Sin coste añadido</b><p>La tienda nos paga una comisión; tú pagas el mismo precio.</p></div></section><section class="ale" id="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><div><h2>No te pierdas ningún chollo</h2><p>Muy pronto podrás crear una alerta gratis por categoría, precio o palabra clave.</p></div><span>Próximamente</span></section>
+<section class="feat" aria-label="Cómo funciona UnBuenPrecio"><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg><b>Revisión diaria</b><p>Actualizamos los catálogos de las tiendas cada día y retiramos lo que caduca.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.2 9.2h.01M14.8 14.8h.01"/></svg><b>Descuento real</b><p>Solo marcamos descuento frente al precio anterior que publica la propia tienda.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><b>Enlace directo a la tienda</b><p>Compras en la web oficial de la tienda, nunca en la nuestra.</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><b>Sin coste añadido</b><p>La tienda nos paga una comisión; tú pagas el mismo precio.</p></div></section><section class="ale" id="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg><div><h2>No te pierdas ningún chollo</h2><p>Crea una alerta gratis por categoría, palabra clave o precio. Se guarda solo en este navegador y, cuando vuelvas, te diremos cuántas ofertas nuevas coinciden. No enviamos correos ni notificaciones.</p></div><button type="button" class="al-crear" hidden>Crear alerta</button><div class="al-zona"></div></section>
 <footer class="pie"><div class="cols"><div><p class="logo"><img src="/logo.svg" alt="" width="28" height="28">UnBuenPrecio</p><p>Reunimos precios de tiendas afiliadas y señalamos solo los descuentos que la tienda publica.</p></div><nav><h3>Empresa</h3><a href="/sobre-nosotros">Sobre nosotros</a><a href="/sobre-nosotros#contacto">Contacto</a><a href="#alertas">Mis alertas</a><a href="/cupones">Códigos descuento</a></nav><nav><h3>Legal</h3><a href="/aviso-legal">Aviso legal</a><a href="/privacidad">Política de privacidad</a><a href="/cookies">Política de cookies</a></nav></div><p class="av"><b>Aviso de afiliación:</b> somos afiliados de Amazon, AliExpress, Awin (Waterdrop, BIKILA, The Jeweller, Simbye, Tefal, Rowenta, WMF, Philips, Philips Hue, Tiendanimal, ToysRus, Vitastrong, Farma2go, Esdemarca, Grover, PCbox, recambioscoches, Tea Shop, Ideal-Beauty, HP Store, Huawei, Kiwoko, laTostadora, Moulinex, La Drogueria de Percon, WAU, Kuishi, Santa Rita Harinas, DJI, EcoFlow, APE BORN, COLAMY, De'Longhi, Desigual, Cole Haan, Resuinsa Home, Sportlive, TotMoble, Tropitop, Artesanías JJ, Foot-Store, Diversual, Dowinx, Vatrer, isinwheel, Ottocast, Earkings, SIRUI, Sinocare, Omara, Ophelia Eternity, FansJerseyHub, Favibes, Handball-Store, Grozavu, DATOUBOSS, 4 Elementos, Nasopia, Cosmetière, Cronjager, HOMO NATURALS), Admitad (Suunto) y eBay (eBay Partner Network). Si compras tras pulsar un enlace marcado «afiliado», recibimos una comisión sin coste extra para ti. No mostramos precios propios: los precios y la disponibilidad son los de cada tienda.</p><p class="av">© 2026 UnBuenPrecio. Todos los derechos reservados.</p></footer><script>
 const CAT={Reebok:"d",Nike:"d",Skechers:"d",Adidas:"d",Puma:"d",Mizuno:"d",Hummel:"d",Joma:"d","Peak Mountain":"d",Trespass:"d",Acerbis:"d",Sinocare:"Salud",isinwheel:"Movilidad eléctrica",Waterdrop:"Hogar y agua",Omara:"Joyería"};
 const ORDEN=["Zapatillas","Ropa deportiva","Moda urbana","Running","Joyería","Perfumes","Belleza y hogar","Hogar y agua","Salud","Movilidad eléctrica","Electrónica","Otros"];
@@ -223,9 +247,56 @@ function banner(){const r=document.getElementById("bnr"),f=document.getElementBy
 let stop=matchMedia("(prefers-reduced-motion: reduce)").matches,hover=false,focus=false,until=0,pos=0,last=0;const label=()=>btn.textContent=stop?"Mover":"Pausar";label();btn.onclick=()=>{stop=!stop;label()};
 r.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});r.addEventListener("pointerleave",()=>hover=false);r.addEventListener("focusin",()=>focus=true);r.addEventListener("focusout",()=>focus=false);["touchstart","touchmove","touchend","wheel"].forEach(k=>r.addEventListener(k,()=>until=performance.now()+3000,{passive:true}));
 const step=t=>{const dt=Math.min(50,t-last);last=t;if(stop||hover||focus||t<until){pos=r.scrollLeft}else{if(Math.abs(r.scrollLeft-pos)>2)pos=r.scrollLeft;const half=r.children[top.length].offsetLeft-r.children[0].offsetLeft;pos+=dt*.04;if(pos>=half)pos-=half;r.scrollLeft=pos}requestAnimationFrame(step)};requestAnimationFrame(step)}
+// Alertas: se guardan solo en este navegador (localStorage) y se comprueban al volver a la web. No se envía nada.
+const CLAVE="ubp_alertas";let conEbay=false,editando=null;
+const llano=t=>" "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const huella=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)};
+function leeAlertas(){try{const a=JSON.parse(localStorage.getItem(CLAVE)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id&&Array.isArray(x.visto)):[]}catch(e){return[]}}
+function grabaAlertas(a){try{localStorage.setItem(CLAVE,JSON.stringify(a));return true}catch(e){return false}}
+function casa(a,x){if(a.cat&&x.cat!==a.cat)return false;if(a.max&&!(+x.p<=a.max))return false;if(a.q){const t=llano(x.n+" "+x.b+" "+x.tienda);return llano(a.q).split(" ").filter(Boolean).every(w=>t.includes(" "+w))}return true}
+const cuadran=a=>I.filter(x=>casa(a,x));
+const nuevas=(a,L)=>{const v=new Set(a.visto);return L.filter(x=>!v.has(huella(x.l)))};
+function visto(a,L){const v=new Set(a.visto);L.forEach(x=>v.add(huella(x.l)));a.visto=[...v].slice(-6000);if(conEbay)a.ebay=true}
+const resumen=a=>[a.cat||"Todas las categorías",a.q&&"«"+a.q+"»",a.max&&"hasta "+eur(a.max)].filter(Boolean).join(" · ");
+function alertas(ebay){conEbay=ebay;const caja=document.getElementById("alertas"),crear=caja.querySelector(".al-crear"),zona=caja.querySelector(".al-zona");
+try{localStorage.setItem(CLAVE+"_t","1");localStorage.removeItem(CLAVE+"_t")}catch(e){zona.textContent="Este navegador no permite guardar alertas (por ejemplo, en modo privado).";return}
+// si al guardar la alerta no habían llegado las ofertas de eBay, no se cuentan luego como nuevas
+const a=leeAlertas();let cambia=false;a.forEach(x=>{if(conEbay&&!x.ebay){visto(x,cuadran(x).filter(y=>y.b==="eBay"||y.tienda==="eBay"));cambia=true}});if(cambia)grabaAlertas(a);
+const f=el("form","al-form");f.hidden=true;f.noValidate=true;
+const campo=(rot,n)=>{const l=el("label","",rot);l.append(n);f.append(l);return n};
+const cat=campo("Categoría",el("select")),q=campo("Palabra clave (marca o producto)",el("input")),max=campo("Precio máximo (€)",el("input"));
+const o0=el("option","","Todas");o0.value="";cat.append(o0);[...cuenta("cat").keys()].sort((x,y)=>x.localeCompare(y,"es")).forEach(k=>{const o=el("option","",k);o.value=k;cat.append(o)});
+q.type="text";q.maxLength=40;q.placeholder="Ej.: nike, cafetera";max.type="number";max.min="1";max.step="any";max.inputMode="decimal";max.placeholder="Sin límite";
+const ok=el("button","al-ok","Guardar alerta");ok.type="submit";const no=el("button","al-b","Cancelar");no.type="button";f.append(ok,no);
+const msg=el("p","al-msg");msg.setAttribute("role","status");const lista=el("ul","al-lista");zona.append(f,msg,lista);
+const abre=x=>{editando=x?x.id:null;cat.value=x?x.cat:"";q.value=x?x.q:"";max.value=x&&x.max?x.max:"";ok.textContent=x?"Guardar cambios":"Guardar alerta";msg.textContent="";f.hidden=false;crear.hidden=true;cat.focus()};
+const cierra=()=>{f.hidden=true;crear.hidden=false;editando=null};
+crear.onclick=()=>abre();no.onclick=()=>{cierra();msg.textContent=""};
+f.onsubmit=e=>{e.preventDefault();const n={cat:cat.value,q:q.value.trim(),max:Math.max(0,parseFloat(max.value)||0)};
+if(!n.cat&&!llano(n.q).trim()&&!n.max){msg.textContent="Elige al menos una categoría, una palabra o un precio.";return}
+const l=leeAlertas(),i=l.findIndex(x=>x.id===editando);
+if(i<0&&l.length>=10){msg.textContent="Puedes tener hasta 10 alertas. Borra alguna para crear otra.";return}
+if(l.some((x,k)=>k!==i&&x.cat===n.cat&&llano(x.q)===llano(n.q)&&x.max===n.max)){msg.textContent="Ya tienes una alerta igual.";return}
+n.id=editando||Date.now().toString(36);n.visto=[];const L=cuadran(n);visto(n,L);if(i<0)l.push(n);else l[i]=n;
+if(!grabaAlertas(l)){msg.textContent="No se ha podido guardar en este navegador.";return}
+cierra();pinta();msg.textContent=(L.length?"Alerta guardada: ahora coinciden "+num(L.length)+" ofertas.":"Alerta guardada: ahora no coincide ninguna.")+" Al volver te diremos cuántas hay nuevas."};
+function pinta(){const l=leeAlertas();lista.textContent="";let total=0;
+l.forEach(a=>{const L=cuadran(a),n=nuevas(a,L).length;total+=n;const li=el("li"),t=el("p","");t.append(el("b","",resumen(a)),el("small",n?"al-hay":"",n?num(n)+(n===1?" oferta nueva":" ofertas nuevas")+" · "+num(L.length)+" en total":"Sin novedades · "+num(L.length)+(L.length===1?" coincide":" coinciden")));
+const boton=(txt,cl,fn)=>{const b=el("button",cl,txt);b.type="button";b.setAttribute("aria-label",txt+" la alerta "+resumen(a));b.onclick=fn;return b};
+li.append(t,boton("Ver","al-ok",()=>ver(a.id)),boton("Editar","al-b",()=>abre(a)),boton("Borrar","al-b",()=>{grabaAlertas(leeAlertas().filter(x=>x.id!==a.id));cierra();pinta();msg.textContent="Alerta borrada."}));lista.append(li)});
+const nav=document.querySelector(".bar nav");let e=nav.querySelector(".al-nav");if(!l.length){if(e)e.remove();return}
+if(!e){e=el("a","al-nav");e.href="#alertas";nav.append(e)}e.textContent="Alertas";if(total)e.append(el("b","",total>99?"99+":String(total)));e.setAttribute("aria-label",total?"Alertas: "+total+" ofertas nuevas":"Alertas")}
+function ver(id){const l=leeAlertas(),a=l.find(x=>x.id===id);if(!a)return;const L=cuadran(a),n=new Set(nuevas(a,L));L.sort((x,y)=>(n.has(y)-n.has(x))||pc(y)-pc(x));quitar();c.textContent="";
+const s=sec("Tu alerta · "+num(L.length),[],"gr"),g=s.querySelector(".gr");let i=0;const pon=()=>{while(i<L.length){const x=L[i++];if(x.mal)continue;const t=card(x);if(n.has(x))t.classList.add("al-new");g.append(t);return true}return false};
+for(let k=0;k<48&&pon();k++);g._relevo=pon;s.insertBefore(el("p","al-que",resumen(a)),g);
+if(!L.length)s.append(el("div","emp","Ahora mismo no coincide ninguna oferta. Cuando vuelvas te diremos si ha aparecido alguna."));
+if(i<L.length){const m=el("button","mas","Ver más");m.type="button";m.onclick=()=>{for(let k=0;k<48&&pon();k++);if(i>=L.length)m.remove()};s.append(m)}
+const v=el("button","al-volver","Volver a todas las ofertas");v.type="button";v.onclick=()=>{draw();document.getElementById("alertas").scrollIntoView()};s.append(v);c.append(s);
+visto(a,L);grabaAlertas(l);pinta();window.scrollTo(0,s.getBoundingClientRect().top+scrollY-64)}
+crear.hidden=false;pinta()}
 Promise.all(["/catalogo.json","/ofertas.json","/ofertas2.json","/ofertas3.json","/api/ebay"].map(u=>fetch(u,u==="/api/ebay"&&AbortSignal.timeout?{signal:AbortSignal.timeout(3000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null))).then(R=>{const seen=new Set,marcas={},fechas=[];R.forEach(d=>{if(!d||Date.now()-new Date(d.fecha)>7*864e5)return;const f=fd(d);if(!D.includes(f))D.push(f);fechas.push(d.fecha);d.items.forEach(x=>{if(!x.l||!x.n||!x.p||seen.has(x.l))return;seen.add(x.l);x.tienda=x.t||(d.tienda.includes(",")?x.b:d.tienda);const b=x.b||x.tienda,k=b.toLowerCase();x.b=marcas[k]=marcas[k]||b.charAt(0).toUpperCase()+b.slice(1);x.cat=x.cat||CAT[x.b]||CAT[x.tienda]||CAT[k]||"Otros";if(x.cat==="d")x.cat=/zapatilla|sneaker|\bbotas?\b/i.test(x.n)?"Zapatillas":"Ropa deportiva";x.tipo=x.cat==="Perfumes"?"Perfumes y colonias":(TIPOS.find(t=>t[1].test(x.n))||[""])[0];I.push(x)})});
 if(!I.length){document.getElementById("bnr").style.display="none";c.innerHTML='<div class="emp">Ahora mismo no podemos cargar las ofertas. Vuelve en unos minutos.</div>';return}
-const lv=document.getElementById("live");lv.textContent=num(I.length)+" productos activos ahora mismo";lv.hidden=false;const e=document.getElementById("bnd");e.textContent="Actualizado el "+fechas.sort().pop().split("-").reverse().join("/");e.hidden=false;banner();filtros();draw()});
+const lv=document.getElementById("live");lv.textContent=num(I.length)+" productos activos ahora mismo";lv.hidden=false;const e=document.getElementById("bnd");e.textContent="Actualizado el "+fechas.sort().pop().split("-").reverse().join("/");e.hidden=false;banner();filtros();draw();alertas(!!(R[4]&&R[4].items&&R[4].items.length))});
 </script><script>
 // Cupones de la portada: se leen de /cupones (uno por tienda, con código y sin caducar).
 fetch("/cupones").then(r=>r.ok?r.text():"").then(t=>{const doc=new DOMParser().parseFromString(t,"text/html"),hoy=new Date().toISOString().slice(0,10),g=document.getElementById("cug");const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x)e.textContent=x;return e};
