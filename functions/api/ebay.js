@@ -1,11 +1,16 @@
 // Ofertas de eBay.es consultadas en directo (Browse API). No se guarda nada: solo una caché de 30 min.
 // Cloudflare Pages: secretos EBAY_CLIENT_ID y EBAY_CLIENT_SECRET, y variable EBAY_CAMPAIGN_ID
 // (campaña de eBay Partner Network). Sin las tres responde 503 y la portada lo ignora.
+// [búsqueda, categoría, máximo de ofertas]
+const E = "Electrónica", H = "Belleza y hogar";
 const BUSCAR = [
-  ["auriculares bluetooth", "Electrónica"], ["smartwatch", "Electrónica"], ["altavoz bluetooth", "Electrónica"],
-  ["freidora de aire", "Belleza y hogar"], ["robot aspirador", "Belleza y hogar"], ["cafetera", "Belleza y hogar"],
-  ["zapatillas running", "Running"],
+  ...["auriculares bluetooth", "smartwatch", "altavoz bluetooth", "tablet", "portátil", "monitor", "televisor smart tv", "barra de sonido",
+    "cámara digital", "teléfono móvil libre", "batería externa", "teclado inalámbrico", "consola"].map((q) => [q, E, 10]),
+  ...["freidora de aire", "robot aspirador", "cafetera"].map((q) => [q, H, 5]),
+  ["zapatillas running", "Running", 8],
 ];
+// Accesorios y repuestos que se cuelan en las búsquedas, y artículos que no son nuevos.
+const FUERA = /reacondicionad|refurbished|segunda mano|seminuev|usad[oa]|open box|outlet|para piezas|\bfunda\b|correa|protector|carcasa|repuesto|recambio|\bcable\b|soporte|adaptador|almohadilla|pegatina/i;
 let tok = { v: "", exp: 0 };
 async function token(env) {
   if (tok.v && Date.now() < tok.exp) return tok.v;
@@ -22,7 +27,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const res = (o, s, cache) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": cache || "no-store" } });
   if (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET || !env.EBAY_CAMPAIGN_ID) return res({ error: "sin configurar" }, 503);
   // Caché de 30 min en Cloudflare para no gastar el cupo diario de la API con cada visita.
-  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=2", request.url));
+  const cache = globalThis.caches && caches.default, clave = request && new Request(new URL("/api/ebay?v=3", request.url));
   try {
     const guardado = cache && clave && (await cache.match(clave));
     if (guardado) return guardado;
@@ -34,16 +39,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
       "X-EBAY-C-ENDUSERCTX": "affiliateCampaignId=" + env.EBAY_CAMPAIGN_ID + ",affiliateReferenceId=unbuenprecio",
     };
     const filtro = encodeURIComponent("buyingOptions:{FIXED_PRICE},conditionIds:{1000}");
-    const grupos = await Promise.all(BUSCAR.map(async ([q, cat]) => {
+    const grupos = await Promise.all(BUSCAR.map(async ([q, cat, max]) => {
       const d = await fetch("https://api.ebay.com/buy/browse/v1/item_summary/search?limit=50&filter=" + filtro + "&q=" + encodeURIComponent(q), { headers })
         .then((r) => r.json()).catch(() => ({}));
       return (d.itemSummaries || []).flatMap((i) => {
         const m = i.marketingPrice, pct = m && parseFloat(m.discountPercentage);
         const p = i.price, o = m && m.originalPrice;
         // Solo descuentos que eBay declara, en euros, y con enlace de afiliado (si no, no comisiona).
-        if (/reacondicionad|refurbished|segunda mano|seminuev|usad[oa]|open box|outlet|para piezas/i.test(i.title) || !pct || pct < 15 || pct > 80 || !o || !p || p.currency !== "EUR" || !i.image || !i.itemAffiliateWebUrl) return [];
+        if (FUERA.test(i.title) || !pct || pct < 15 || pct > 70 || !o || !p || p.currency !== "EUR" || !i.image || !i.itemAffiliateWebUrl) return [];
         return [{ n: i.title, b: "eBay", p: p.value, o: o.value, i: i.image.imageUrl.replace(/s-l\d+\./, "s-l500."), l: i.itemAffiliateWebUrl, cat }];
-      }).sort((x, y) => (1 - y.p / y.o) - (1 - x.p / x.o)).slice(0, 4);
+      }).filter((x) => cat !== E || x.p >= 15).sort((x, y) => (1 - y.p / y.o) - (1 - x.p / x.o)).slice(0, max);
     }));
     const vistos = new Set();
     const items = grupos.flat().filter((x) => !vistos.has(x.l) && vistos.add(x.l));
