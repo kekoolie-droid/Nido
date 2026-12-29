@@ -16,6 +16,27 @@ const PAGINAS = {
   "/cookies": ["Cookie policy | UnBuenPrecio", "UnBuenPrecio sets no cookies of its own. What happens when you visit a shop from a link.",
     `<h1>Cookie policy</h1><h2>Our website</h2><p>UnBuenPrecio doesn't set its own or advertising cookies. We measure visits with Cloudflare Web Analytics, which doesn't use cookies or identify you.</p><h2>Images and links</h2><p>Product photos are loaded from the servers of the affiliate networks and the shops, which receive the usual technical data of any web request.</p><h2>When you enter a shop</h2><p>When you click a link, the affiliate network and the shop may set their own cookies to attribute the purchase, according to their policies.</p>`],
 };
+// Páginas por categoría: la portada ya filtrada, con su título y su texto. Los precios son siempre los de los catálogos del día.
+const CATEGORIAS = {
+  "/ofertas-zapatillas": {cat:"Zapatillas", es:["Zapatillas en oferta para hombre, mujer y niño | UnBuenPrecio", "Zapatillas de running, calle, pista y fútbol para hombre, mujer y niño, ordenadas por el descuento que publica cada tienda.", "Ofertas en <span>zapatillas</span>"], en:["Sneaker deals for men, women and kids | UnBuenPrecio", "Running, street, indoor and football shoes for men, women and kids, sorted by the discount each shop publishes.", "<span>Sneaker</span> deals"]},
+  "/ofertas-ropa-deportiva": {cat:"Ropa deportiva", es:["Ropa deportiva en oferta | UnBuenPrecio", "Camisetas, sudaderas, chándales y pantalones de deporte para adulto y niño, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>ropa deportiva</span>"], en:["Sportswear deals | UnBuenPrecio", "Sports shirts, sweatshirts, tracksuits and shorts for adults and kids, sorted by the discount each shop publishes.", "<span>Sportswear</span> deals"]},
+  "/ofertas-moda-urbana": {cat:"Moda urbana", es:["Moda urbana en oferta: ropa y calzado de calle | UnBuenPrecio", "Vaqueros, camisetas, chaquetas y calzado de calle para hombre, mujer y niños, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>moda urbana</span>"], en:["Streetwear deals: clothing and shoes | UnBuenPrecio", "Jeans, T-shirts, jackets and everyday shoes for men, women and kids, sorted by the discount each shop publishes.", "<span>Streetwear</span> deals"]},
+  "/ofertas-running": {cat:"Running", es:["Ofertas de running: zapatillas y ropa para correr | UnBuenPrecio", "Zapatillas y ropa para correr en asfalto o montaña, ordenadas por el descuento que publica cada tienda.", "Ofertas de <span>running</span>"], en:["Running deals: shoes and clothing | UnBuenPrecio", "Road and trail running shoes and clothing, sorted by the discount each shop publishes.", "<span>Running</span> deals"]},
+  "/ofertas-joyeria": {cat:"Joyería", es:["Joyería en oferta: anillos, pendientes y collares | UnBuenPrecio", "Anillos, pendientes, collares y pulseras de plata, acero y otros materiales, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>joyería</span>"], en:["Jewellery deals: rings, earrings and necklaces | UnBuenPrecio", "Rings, earrings, necklaces and bracelets in silver, steel and other materials, sorted by the discount each shop publishes.", "<span>Jewellery</span> deals"]},
+  "/ofertas-perfumes": {cat:"Perfumes", es:["Perfumes y colonias en oferta | UnBuenPrecio", "Perfumes y colonias de hombre y mujer, de marcas conocidas y de autor, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>perfumes</span>"], en:["Perfume and cologne deals | UnBuenPrecio", "Perfumes and colognes for men and women, designer and niche, sorted by the discount each shop publishes.", "<span>Perfume</span> deals"]},
+  "/ofertas-belleza-y-hogar": {cat:"Belleza y hogar", es:["Ofertas en cosmética, higiene y cuidado personal | UnBuenPrecio", "Cosmética, cuidado de la piel y del cabello, higiene y artículos para casa, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>belleza y hogar</span>"], en:["Beauty, hygiene and personal care deals | UnBuenPrecio", "Cosmetics, skin and hair care, hygiene and household items, sorted by the discount each shop publishes.", "<span>Beauty and home</span> deals"]},
+  "/ofertas-hogar-y-agua": {cat:"Hogar y agua", es:["Filtros de agua y ósmosis inversa en oferta | UnBuenPrecio", "Sistemas de ósmosis inversa, dispensadores y filtros de agua para casa, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>filtros de agua</span>"], en:["Water filter and reverse osmosis deals | UnBuenPrecio", "Reverse osmosis systems, dispensers and home water filters, sorted by the discount each shop publishes.", "<span>Water filter</span> deals"]},
+  "/ofertas-salud": {cat:"Salud", es:["Glucómetros y tiras reactivas en oferta | UnBuenPrecio", "Glucómetros, tiras reactivas y otros productos de salud, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>salud</span>"], en:["Glucose meter and test strip deals | UnBuenPrecio", "Glucose meters, test strips and other health products, sorted by the discount each shop publishes.", "<span>Health</span> deals"]},
+  "/ofertas-movilidad-electrica": {cat:"Movilidad eléctrica", es:["Patinetes y motos eléctricas en oferta | UnBuenPrecio", "Patinetes eléctricos, motos y recambios, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>movilidad eléctrica</span>"], en:["Electric scooter and motorbike deals | UnBuenPrecio", "Electric scooters, motorbikes and spare parts, sorted by the discount each shop publishes.", "<span>Electric mobility</span> deals"]},
+  "/ofertas-electronica": {cat:"Electrónica", es:["Electrónica en oferta: informática, drones e iluminación | UnBuenPrecio", "Ordenadores, monitores, redes, proyectores, drones, energía e iluminación, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>electrónica</span>"], en:["Electronics deals: computers, drones and lighting | UnBuenPrecio", "Computers, monitors, networking, projectors, drones, power and lighting, sorted by the discount each shop publishes.", "<span>Electronics</span> deals"]},
+  "/ofertas-gaming": {cat:"Gaming", es:["Ofertas gaming: monitores, teclados, ratones y sillas | UnBuenPrecio", "Monitores, teclados, ratones, alfombrillas y sillas para jugar, ordenados por el descuento que publica cada tienda.", "Ofertas <span>gaming</span>"], en:["Gaming deals: monitors, keyboards, mice and chairs | UnBuenPrecio", "Gaming monitors, keyboards, mice, mats and chairs, sorted by the discount each shop publishes.", "<span>Gaming</span> deals"]},
+  "/ofertas-electrodomesticos": {cat:"Electrodomésticos", es:["Electrodomésticos y menaje de cocina en oferta | UnBuenPrecio", "Pequeño electrodoméstico, aspiradoras, sartenes y menaje de cocina, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>electrodomésticos</span>"], en:["Appliance and kitchenware deals | UnBuenPrecio", "Small appliances, vacuum cleaners, pans and kitchenware, sorted by the discount each shop publishes.", "<span>Appliance</span> deals"]},
+  "/ofertas-muebles-y-hogar": {cat:"Muebles y hogar", es:["Muebles y ropa de cama en oferta | UnBuenPrecio", "Sillas, mesas, taburetes y ropa de cama, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>muebles y hogar</span>"], en:["Furniture and bedding deals | UnBuenPrecio", "Chairs, tables, stools and bedding, sorted by the discount each shop publishes.", "<span>Furniture and home</span> deals"]},
+  "/ofertas-juguetes-y-bebe": {cat:"Juguetes y bebé", es:["Juguetes y artículos de bebé en oferta | UnBuenPrecio", "Juguetes, construcciones, peluches y artículos de bebé, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>juguetes y bebé</span>"], en:["Toy and baby product deals | UnBuenPrecio", "Toys, building sets, soft toys and baby products, sorted by the discount each shop publishes.", "<span>Toy and baby</span> deals"]},
+  "/ofertas-mascotas": {cat:"Mascotas", es:["Ofertas para perros, gatos y otras mascotas | UnBuenPrecio", "Comida, accesorios y cuidado para perros, gatos y otras mascotas, ordenados por el descuento que publica cada tienda.", "Ofertas para <span>mascotas</span>"], en:["Deals for dogs, cats and other pets | UnBuenPrecio", "Food, accessories and care for dogs, cats and other pets, sorted by the discount each shop publishes.", "<span>Pet</span> deals"]},
+  "/ofertas-gourmet": {cat:"Gourmet", es:["Ofertas gourmet: té, fruta y productos de huerta | UnBuenPrecio", "Tés, fruta, verdura y otros productos de alimentación, ordenados por el descuento que publica cada tienda.", "Ofertas <span>gourmet</span>"], en:["Gourmet deals: tea, fruit and vegetables | UnBuenPrecio", "Teas, fruit, vegetables and other food, sorted by the discount each shop publishes.", "<span>Gourmet</span> deals"]}
+};
+const existe = (ruta) => Object.prototype.hasOwnProperty.call(PAGINAS, ruta) || Object.prototype.hasOwnProperty.call(CATEGORIAS, ruta);
 const en = (ruta) => "/en" + ruta;
 const BOTON = "margin-left:8px;order:9;align-self:center;border:1px solid currentColor;border-radius:99px;padding:2px 10px;font-size:.76rem;font-weight:700;line-height:1.5;text-decoration:none;color:#0066cc";
 
@@ -31,31 +52,39 @@ function idioma(res, ruta, ingles) {
     .transform(res);
 }
 
-async function ingles(context, url, ruta) {
-  const [titulo, desc, main] = PAGINAS[ruta];
-  const res = await context.env.ASSETS.fetch(new Request(new URL(ruta, url), { headers: { accept: "text/html" } }));
+// Sirve una página en inglés o una página de categoría a partir de la página en castellano, cambiando la cabecera.
+async function pagina(context, url, ruta, ingles) {
+  const cat = CATEGORIAS[ruta];
+  const [titulo, desc, extra] = cat ? cat[ingles ? "en" : "es"] : PAGINAS[ruta];
+  const res = await context.env.ASSETS.fetch(new Request(new URL(cat ? "/" : ruta, url), { headers: { accept: "text/html" } }));
   if (!res.ok) return res;
+  const direccion = WEB + (ingles ? en(ruta) : ruta);
   const contenido = (v) => ({ element(e) { e.setAttribute("content", v); } });
   let w = new HTMLRewriter()
-    .on("html", { element(e) { e.setAttribute("lang", "en"); } })
-    .on("head", { element(e) { e.prepend('<script src="/en.js"></script>', { html: true }); } })
     .on("title", { element(e) { e.setInnerContent(titulo); } })
     .on('meta[name="description"]', contenido(desc))
     .on('meta[property="og:title"]', contenido(titulo))
     .on('meta[property="og:description"]', contenido(desc))
-    .on('meta[property="og:url"]', contenido(WEB + en(ruta)))
+    .on('meta[property="og:url"]', contenido(direccion))
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", direccion); } })
+    .on('script[type="application/ld+json"]', { element(e) { e.remove(); } });
+  if (ingles) w = w
+    .on("html", { element(e) { e.setAttribute("lang", "en"); } })
+    .on("head", { element(e) { e.prepend('<script src="/en.js"></script>', { html: true }); } })
     .on('meta[property="og:locale"]', contenido("en_GB"))
-    .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", WEB + en(ruta)); } })
-    .on('script[type="application/ld+json"]', { element(e) { e.remove(); } })
     .on("a[href]", { element(e) {
       const h = e.getAttribute("href"), i = h.search(/[?#]/), base = i < 0 ? h : h.slice(0, i);
-      if (Object.prototype.hasOwnProperty.call(PAGINAS, base)) e.setAttribute("href", en(base) + (i < 0 ? "" : h.slice(i)));
+      if (existe(base)) e.setAttribute("href", en(base) + (i < 0 ? "" : h.slice(i)));
     } });
-  if (main) w = w.on("main", { element(e) { e.setInnerContent(main, { html: true }); } });
+  if (cat) w = w
+    .on("head", { element(e) { e.prepend(`<script>window.CAT=${JSON.stringify(cat.cat)}</script>`, { html: true }); } })
+    .on(".bn-head h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
+    .on(".bn-head .bn-sub", { element(e) { e.setInnerContent(desc); } });
+  else if (extra) w = w.on("main", { element(e) { e.setInnerContent(extra, { html: true }); } });
   const h = new Headers(res.headers);
   h.delete("etag"); h.delete("content-length");
-  h.set("content-language", "en");
-  return idioma(w.transform(new Response(res.body, { status: 200, headers: h })), ruta, true);
+  h.set("content-language", ingles ? "en" : "es");
+  return idioma(w.transform(new Response(res.body, { status: 200, headers: h })), ruta, ingles);
 }
 
 export async function onRequest(context) {
@@ -70,9 +99,14 @@ export async function onRequest(context) {
   if (p === "/en") return Response.redirect(new URL("/en/" + url.search, url).toString(), 301);
   if (p.startsWith("/en/")) {
     const ruta = p.slice(3).replace(/\.html$/, "").replace(/^\/index$/, "/");
-    if (!Object.prototype.hasOwnProperty.call(PAGINAS, ruta)) return Response.redirect(new URL("/en/", url).toString(), 302);
+    if (!existe(ruta)) return Response.redirect(new URL("/en/", url).toString(), 302);
     if (en(ruta) !== p) return Response.redirect(new URL(en(ruta) + url.search, url).toString(), 301);
-    return ingles(context, url, ruta);
+    return pagina(context, url, ruta, true);
+  }
+  const limpia = p.replace(/(\.html|\/)$/, "");
+  if (Object.prototype.hasOwnProperty.call(CATEGORIAS, limpia)) {
+    if (limpia !== p) return Response.redirect(new URL(limpia + url.search, url).toString(), 301);
+    return pagina(context, url, limpia, false);
   }
   const res = await context.next();
   if (Object.prototype.hasOwnProperty.call(PAGINAS, p) && res.status === 200 && (res.headers.get("content-type") || "").includes("text/html")) return idioma(res, p, false);
