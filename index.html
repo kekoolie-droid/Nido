@@ -391,7 +391,7 @@ g._relevo=()=>pon(1);s.append(aviso,m,v);c.append(s,nota());window.scrollTo(0,s.
 // un enlace directo (pin) no enseña nada hasta tener resultados: si el producto ya no está, se queda la portada
 if(deEnlace){if(!cola.length)await carga(1);if(yo!==turno||!cola.length)return}
 monta();pon(48);const falta=puestos<48;estado(falta);if(!falta)return;await carga(48-puestos);if(!vivo())return;pon(48-puestos);estado(false)})()}
-document.getElementById("bq").onsubmit=e=>{e.preventDefault();const i=e.target.querySelector("input"),q=i.value.trim();if(!llano(q).trim()){i.focus();return}i.blur();history.replaceState(null,"","?q="+encodeURIComponent(q));if(listo)buscar(q);else espera=q};
+document.getElementById("bq").onsubmit=e=>{e.preventDefault();const i=e.target.querySelector("input"),q=i.value.trim();if(!llano(q).trim()){i.focus();return}if(llano(q).trim()==="nocontar"){location.href="/?nocontar";return}i.blur();history.replaceState(null,"","?q="+encodeURIComponent(q));if(listo)buscar(q);else espera=q};
 // Enlace directo (pines): /?q=nombre enseña ese producto.
 function busca(){listo=true;const q=espera||(new URLSearchParams(location.search).get("q")||"").trim();if(!llano(q).trim())return;document.querySelector("#bq input").value=q;buscar(q,!espera)}
 // Avisos del navegador (opcionales). Se envían al servicio solo la dirección técnica de avisos y las preferencias.
