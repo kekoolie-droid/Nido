@@ -18,6 +18,7 @@ const PAGINAS = {
 };
 // Páginas por categoría: la portada ya filtrada, con su título y su texto. Los precios son siempre los de los catálogos del día.
 const CATEGORIAS = {
+  "/rebajas-enero": {reb:true, es:["Rebajas de enero: descuentos reales de las tiendas | UnBuenPrecio", "Solo productos en los que la tienda publica el precio anterior, con su foto y ordenados por descuento. Zapatillas, ropa, joyería, hogar y más.", "Rebajas de <span>enero</span>"], en:["January sales: real shop discounts | UnBuenPrecio", "Only products where the shop publishes the previous price, with a photo and sorted by discount. Sneakers, clothing, jewellery, home and more.", "January <span>sales</span>"]},
   "/ofertas-zapatillas": {cat:"Zapatillas", es:["Zapatillas en oferta para hombre, mujer y niño | UnBuenPrecio", "Zapatillas de running, calle, pista y fútbol para hombre, mujer y niño, ordenadas por el descuento que publica cada tienda.", "Ofertas en <span>zapatillas</span>"], en:["Sneaker deals for men, women and kids | UnBuenPrecio", "Running, street, indoor and football shoes for men, women and kids, sorted by the discount each shop publishes.", "<span>Sneaker</span> deals"]},
   "/ofertas-ropa-deportiva": {cat:"Ropa deportiva", es:["Ropa deportiva en oferta | UnBuenPrecio", "Camisetas, sudaderas, chándales y pantalones de deporte para adulto y niño, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>ropa deportiva</span>"], en:["Sportswear deals | UnBuenPrecio", "Sports shirts, sweatshirts, tracksuits and shorts for adults and kids, sorted by the discount each shop publishes.", "<span>Sportswear</span> deals"]},
   "/ofertas-moda-urbana": {cat:"Moda urbana", es:["Moda urbana en oferta: ropa y calzado de calle | UnBuenPrecio", "Vaqueros, camisetas, chaquetas y calzado de calle para hombre, mujer y niños, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>moda urbana</span>"], en:["Streetwear deals: clothing and shoes | UnBuenPrecio", "Jeans, T-shirts, jackets and everyday shoes for men, women and kids, sorted by the discount each shop publishes.", "<span>Streetwear</span> deals"]},
@@ -78,7 +79,7 @@ async function pagina(context, url, ruta, ingles) {
       if (existe(base)) e.setAttribute("href", en(base) + (i < 0 ? "" : h.slice(i)));
     } });
   if (cat) w = w
-    .on("head", { element(e) { e.prepend(`<script>window.CAT=${JSON.stringify(cat.cat)}</script>`, { html: true }); } })
+    .on("head", { element(e) { e.prepend(cat.reb ? "<script>window.REB=true</script>" : `<script>window.CAT=${JSON.stringify(cat.cat)}</script>`, { html: true }); } })
     .on(".bn-head h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
     .on(".bn-head .bn-sub", { element(e) { e.setInnerContent(desc); } });
   else if (extra) w = w.on("main", { element(e) { e.setInnerContent(extra, { html: true }); } });
@@ -86,6 +87,60 @@ async function pagina(context, url, ruta, ingles) {
   h.delete("etag"); h.delete("content-length");
   h.set("content-language", ingles ? "en" : "es");
   return idioma(w.transform(new Response(res.body, { status: 200, headers: h })), ruta, ingles);
+}
+
+// Las rebajas de enero solo existen en diciembre y enero; el resto del año llevan a la portada.
+const temporada = () => [11, 0].includes(new Date().getUTCMonth());
+
+// Páginas «código descuento X»: salen solas de cupones.html (secciones con data-sobre y algún código sin caducar).
+// Al caducar el último código, la página redirige a /cupones y desaparece del sitemap.
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function tiendas(html) {
+  const hoy = new Date().toISOString().slice(0, 10), out = new Map();
+  for (const m of html.split('<details class="more"')[0].matchAll(/<section([^>]*)><h2>[^<]+<\/h2>([\s\S]*?)<\/section>/g)) {
+    const dato = (n) => (m[1].match(new RegExp(`data-${n}="([^"]*)"`)) || [])[1] || "";
+    const nombre = dato("nombre"), sobre = dato("sobre");
+    if (!nombre || !sobre) continue;
+    const vivos = [...m[2].matchAll(/<article class="k" data-fin="([^"]+)">[\s\S]*?<\/article>/g)].filter((k) => k[1] >= hoy).map((k) => k[0]);
+    const conCodigo = vivos.filter((k) => k.includes("data-c="));
+    if (conCodigo.length) out.set("/codigo-descuento-" + slug(nombre), { nombre, sobre, cat: dato("cat"), vivos, n: conCodigo.length, titulos: conCodigo.map((k) => (k.match(/<b>([^<]+)<\/b>/) || [])[1]).filter(Boolean) });
+  }
+  return out;
+}
+const cupones = async (context, url) => {
+  const r = await context.env.ASSETS.fetch(new Request(new URL("/cupones", url), { headers: { accept: "text/html" } }));
+  return r.ok ? r.text() : "";
+};
+
+const ESTILO_CODIGO = `<style>.sobre{font-size:1rem;line-height:1.6;margin:0 4px 18px;color:#3a3a3c}.pasos{background:#fff;border-radius:18px;padding:16px 16px 16px 36px;font-size:.92rem;line-height:1.7;color:#3a3a3c}.ir{display:block;margin:14px 4px 0;font-weight:600;color:#0066cc}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.pg a{background:#fff;border-radius:16px;padding:10px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;min-width:0}.pg img{width:100%;aspect-ratio:1;object-fit:contain}.pg span{font-size:.82rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pg b{font-size:1.05rem}.pg s{font-size:.8rem;font-weight:500;color:#6e6e73;margin-left:6px}</style>`;
+
+// Productos de la tienda que hay en nuestros catálogos (solo con foto); se piden desde el navegador.
+const GUION_CODIGO = `<script>(function(){document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var c=b.dataset.c;if(navigator.clipboard)navigator.clipboard.writeText(c).then(function(){b.textContent="¡Copiado!"},function(){b.textContent=c});else b.textContent=c})});
+var caja=document.getElementById("prod"),g=caja.querySelector(".pg"),n=caja.dataset.tienda;
+Promise.all(["/catalogo.json","/catalogo2.json","/ofertas.json","/ofertas2.json","/ofertas3.json"].map(function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(R){var L=[],ya={};
+R.forEach(function(d){if(!d||Date.now()-new Date(d.fecha)>7*864e5)return;d.items.forEach(function(x){var t=x.t||(d.tienda.indexOf(",")>-1?x.b:d.tienda);if(t===n&&x.i&&x.l&&x.p&&!ya[x.n]&&!/garant[ií]a|recambio|repuesto|piezas/i.test(x.n)){ya[x.n]=1;L.push(x)}})});
+var dto=function(x){return x.o?1-x.p/x.o:0};L.sort(function(a,b){return dto(b)-dto(a)});
+function eur(v){return String(v).replace(".",",")+" €"}
+function pon(){var x=L.shift();if(!x)return;var a=document.createElement("a");a.href=x.l;a.target="_blank";a.rel="sponsored noopener";var im=document.createElement("img");im.loading="lazy";im.alt=x.n;im.onerror=function(){a.remove();pon();if(!g.children.length)caja.hidden=true};im.src=x.i;var s=document.createElement("span");s.textContent=x.n;var p=document.createElement("b");p.textContent=eur(x.p);if(x.o&&dto(x)>0){var o=document.createElement("s");o.textContent=eur(x.o);p.appendChild(o)}a.append(im,s,p);g.appendChild(a);caja.hidden=false}
+for(var i=0;i<8;i++)pon()})})()</script>`;
+
+function paginaCodigo(html, ruta, t) {
+  const titulo = `Código descuento ${t.nombre}: códigos vigentes | UnBuenPrecio`;
+  const resumen = `${t.n === 1 ? "Código de descuento vigente" : t.n + " códigos de descuento vigentes"} de ${t.nombre}: ${t.titulos.join(", ")}. Con condiciones y fecha de caducidad.`;
+  const desc = resumen.length > 160 ? resumen.slice(0, 157).replace(/\s+\S*$/, "") + "…" : resumen;
+  const meta = (s, re, v) => s.replace(re, (_, a, b) => a + v + b);
+  let w = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${titulo}</title>`).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+  w = meta(w, /(<link rel="canonical" href=")[^"]*(")/, WEB + ruta);
+  w = meta(w, /(<meta name="description" content=")[^"]*(")/, desc);
+  w = meta(w, /(<meta property="og:title" content=")[^"]*(")/, titulo);
+  w = meta(w, /(<meta property="og:description" content=")[^"]*(")/, desc);
+  w = meta(w, /(<meta property="og:url" content=")[^"]*(")/, WEB + ruta);
+  const cuerpo = `<main><h1>Código descuento ${t.nombre}</h1><p class="sobre">${t.sobre}</p><h2>${t.n === 1 ? "Código vigente" : "Códigos y promociones vigentes"}</h2>${t.vivos.join("")}
+<h2>Cómo usar el código</h2><ol class="pasos"><li>Copia el código con el botón.</li><li>Entra en la tienda con «Ir a la tienda» y añade lo que quieras al carrito.</li><li>Pega el código en la casilla de descuento antes de pagar y comprueba que el total baja.</li><li>Si no baja, revisa el importe mínimo, los productos excluidos y la fecha.</li></ol>
+<section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
+${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
+  w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + "</body></html>";
 }
 
 async function atender(context) {
@@ -100,11 +155,28 @@ async function atender(context) {
   if (p === "/en") return Response.redirect(new URL("/en/" + url.search, url).toString(), 301);
   if (p.startsWith("/en/")) {
     const ruta = p.slice(3).replace(/\.html$/, "").replace(/^\/index$/, "/");
-    if (!existe(ruta)) return Response.redirect(new URL("/en/", url).toString(), 302);
+    if (!existe(ruta) || (ruta === "/rebajas-enero" && !temporada())) return Response.redirect(new URL("/en/", url).toString(), 302);
     if (en(ruta) !== p) return Response.redirect(new URL(en(ruta) + url.search, url).toString(), 301);
     return pagina(context, url, ruta, true);
   }
   const limpia = p.replace(/(\.html|\/)$/, "");
+  if (p === "/sitemap.xml") {
+    const res = await context.next();
+    if (!res.ok) return res;
+    let xml = await res.text();
+    if (!temporada()) xml = xml.replace(/<url><loc>[^<]*\/rebajas-enero<\/loc>.*?<\/url>\n?/g, "");
+    const extra = [...tiendas(await cupones(context, url)).keys()].map((r) => `<url><loc>${WEB + r}</loc></url>\n`).join("");
+    const h = new Headers(res.headers);
+    h.delete("etag"); h.delete("content-length");
+    return new Response(xml.replace("</urlset>", () => extra + "</urlset>"), { status: 200, headers: h });
+  }
+  if (limpia.startsWith("/codigo-descuento-")) {
+    const html = await cupones(context, url), t = tiendas(html).get(limpia);
+    if (!t) return Response.redirect(new URL("/cupones", url).toString(), 302);
+    if (limpia !== p) return Response.redirect(new URL(limpia + url.search, url).toString(), 301);
+    return new Response(paginaCodigo(html, limpia, t), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
+  }
+  if (limpia === "/rebajas-enero" && !temporada()) return Response.redirect(new URL("/", url).toString(), 302);
   if (Object.prototype.hasOwnProperty.call(CATEGORIAS, limpia)) {
     if (limpia !== p) return Response.redirect(new URL(limpia + url.search, url).toString(), 301);
     return pagina(context, url, limpia, false);
