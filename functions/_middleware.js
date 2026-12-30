@@ -188,8 +188,34 @@ async function atender(context) {
 
 // Medidor de tiempo y clics (contador propio de Keko, sin cookies), añadido a todas las páginas.
 const MEDIDOR = "/* Tiempo en la web y clics, para el contador propio: sin cookies y sin guardar nada en el navegador */\n(function () {\n  var casa = location.hostname.replace(/^www\\./, '');\n  if (!/^(golemplay|unbuenprecio)\\.com$/.test(casa) || navigator.webdriver || !navigator.sendBeacon) return;\n  var seg = 0, ult = Date.now(), ref = '';\n  try { ref = new URL(document.referrer).hostname.replace(/^www\\./, ''); } catch (e) {}\n  function envia(d) { d.p = location.pathname; try { navigator.sendBeacon('https://mis-visitas.kekoolie.workers.dev/m', JSON.stringify(d)); } catch (e) {} }\n  if (ref !== casa) envia({ e: 1 });\n  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'touchmove', 'wheel'].forEach(function (t) {\n    addEventListener(t, function () { ult = Date.now(); }, { capture: true, passive: true });\n  });\n  setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - ult < 60000) seg++; }, 1000);\n  function suelta() { if (seg) { envia({ t: seg }); seg = 0; } }\n  addEventListener('pagehide', suelta);\n  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') suelta(); });\n  addEventListener('click', function (ev) {\n    var a = ev.target.closest && ev.target.closest('a[href], .chips button, .cu-a button');\n    if (!a) return;\n    var img = a.querySelector('img'), caja = a.closest('article'), titulo = caja && caja.querySelector('h2, h3');\n    var que = (a.getAttribute('aria-label') || a.innerText || (img && img.alt) || '').replace(/\\s+/g, ' ').trim(), donde = 'filtro';\n    if (a.href) {\n      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }\n      if (!/^https?:$/.test(u.protocol)) return;\n      var sitio = u.hostname.replace(/^www\\./, '');\n      donde = sitio === casa ? u.pathname : sitio;\n    }\n    if (a._x) { que = a._x.n; donde = a._x.tienda; }\n    else if (titulo) que = titulo.innerText.trim() + ': ' + que;\n    envia({ c: que.slice(0, 70) || '(sin texto)', d: donde });\n  }, true);\n})();\n";
+// Visitas de Keko fuera de los contadores: /?nocontar marca el navegador y /?contar lo desmarca.
+const AVISO = (texto) => `<div role="status" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:auto;background:#1d2939;color:#fff;border-radius:14px;padding:14px 18px;font:600 15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px #0005" onclick="this.remove()">${texto}</div>`;
+const COOKIE = (v, t) => `nocontar=${v}; Path=/; Max-Age=${t}; Secure; SameSite=Lax; HttpOnly`;
+
 export async function onRequest(context) {
-  const res = await atender(context);
+  const q = new URL(context.request.url).searchParams;
+  const marcar = q.has("nocontar"), desmarcar = !marcar && q.has("contar");
+  const sin = marcar || (!desmarcar && /(^|;\s*)nocontar=1(;|$)/.test(context.request.headers.get("cookie") || ""));
+  if (sin || desmarcar) {
+    // Sin «304»: la copia que guarda el navegador podría llevar aún el contador.
+    const request = new Request(context.request);
+    request.headers.delete("if-none-match");
+    request.headers.delete("if-modified-since");
+    const original = context;
+    context = { request, env: original.env, next: () => original.next(request) };
+  }
+  let res = await atender(context);
   if (res.status !== 200 || !(res.headers.get("content-type") || "").includes("text/html")) return res;
-  return new HTMLRewriter().on("body", { element(e) { e.append("<script>" + MEDIDOR + "</script>", { html: true }); } }).transform(res);
+  if (sin || desmarcar) {
+    res = new Response(res.body, res);
+    res.headers.delete("etag");
+    res.headers.delete("last-modified");
+    res.headers.set("cache-control", "private, no-cache, no-transform");
+    if (marcar) res.headers.append("set-cookie", COOKIE(1, 34560000));
+    if (desmarcar) res.headers.append("set-cookie", COOKIE("", 0));
+  }
+  const extra = (sin ? "" : "<script>" + MEDIDOR + "</script>") +
+    (marcar ? AVISO("Tus visitas ya no cuentan en este navegador") : desmarcar ? AVISO("Tus visitas vuelven a contar en este navegador") : "");
+  if (!extra) return res;
+  return new HTMLRewriter().on("body", { element(e) { e.append(extra, { html: true }); } }).transform(res);
 }
