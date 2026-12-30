@@ -135,7 +135,7 @@ function paginaCodigo(html, ruta, t) {
   w = meta(w, /(<meta property="og:title" content=")[^"]*(")/, titulo);
   w = meta(w, /(<meta property="og:description" content=")[^"]*(")/, desc);
   w = meta(w, /(<meta property="og:url" content=")[^"]*(")/, WEB + ruta);
-  const cuerpo = `<main><h1>Código descuento ${t.nombre}</h1><p class="sobre">${t.sobre}</p><h2>${t.n === 1 ? "Código vigente" : "Códigos y promociones vigentes"}</h2>${t.vivos.join("")}
+  const cuerpo = `<main><h1>Código descuento ${t.nombre}</h1><p class="sobre">${t.sobre}</p><h2>${t.vivos.length === 1 ? "Código vigente" : "Códigos y promociones vigentes"}</h2>${t.vivos.join("")}
 <h2>Cómo usar el código</h2><ol class="pasos"><li>Copia el código con el botón.</li><li>Entra en la tienda con «Ir a la tienda» y añade lo que quieras al carrito.</li><li>Pega el código en la casilla de descuento antes de pagar y comprueba que el total baja.</li><li>Si no baja, revisa el importe mínimo, los productos excluidos y la fecha.</li></ol>
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
