@@ -27,7 +27,7 @@ function leeCupones(texto) {
     s.querySelectorAll("article.k").forEach(k => {
       if (!(k.dataset.fin >= hoy) && k.dataset.fin) return;
       const tit = (k.querySelector("b") || {}).textContent || "", p = k.querySelector("p"), todo = tit + " " + (p ? p.textContent : "");
-      const nota = (k.querySelector("small") || {}).textContent || "", base = { tit, nota, p, go: (k.querySelector("a[href]") || go).getAttribute("href") };
+      const nota = (k.querySelector("small") || {}).textContent || "", base = { tit, nota, p, tienda: h.textContent, go: (k.querySelector("a[href]") || go).getAttribute("href") };
       const minimo = /(?:a partir de|pedidos de|desde)\s*([\d.,]+)\s*€/i.exec(tit), num = /(\d+(?:,\d+)?)\s?([%€])/.exec(tit);
       // Códigos por marca (p. ej. «Puma: PUMA5»): cada uno solo en los productos de su marca.
       if (/por marca/i.test(tit) && num) {
