@@ -78,6 +78,9 @@ a.nom:hover{color:var(--violeta)}
 .cpn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:6px;border:1px dashed #d69200;background:#fff8e8;border-radius:8px;padding:5px 8px;font-size:.76rem;font-weight:600;color:#7a5200}
 .cpn code{background:#fff;border-radius:5px;padding:1px 5px;font-size:.74rem}
 span.cpn{justify-content:flex-start}
+.cpn-f{margin:8px 0}
+.cpn-f .cpn{margin:0 0 6px;padding:10px;font-size:.85rem}
+.cpn-f small{display:block;color:var(--gris);font-size:.78rem;margin:2px}
 
 /* Listado con filtros */
 .lista{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;margin-top:16px;align-items:start}
