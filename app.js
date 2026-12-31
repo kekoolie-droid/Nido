@@ -246,7 +246,8 @@ async function datosCategoria(cs) {
   d.f.forEach(([ref, P]) => { if (typeof P === "number") for (let k = 0; k < P; k++) donde.push([ref, k]); else P.forEach(k => donde.push([ref, k])) });
   return {
     n: d.p.length, p: d.p, o: d.o, m: d.mi, t: d.ti, s: d.s, marcas: d.m, tiendas: d.t, fecha: d.fecha,
-    carga: ids => Promise.all(ids.map(async i => { const [ref, k] = donde[i], a = await trozo(archivo(cs, ref)), x = a.items[k]; return x && prepara(x, a, cs, ref) }))
+    // Las ofertas y el catálogo principal se refrescan cada día: se comprueba por huella que la posición siga siendo ese artículo.
+    carga: ids => Promise.all(ids.map(async i => { const [ref, k] = donde[i], a = await trozo(archivo(cs, ref)), h = d.v && d.v[i]; let x = a.items[k]; if (h && (!x || huella(x.l) !== h)) x = a.items.find(y => huella(y.l) === h); return x && prepara(x, a, cs, ref) })).then(L => L.filter(Boolean))
   };
 }
 // Lo mismo para una lista de artículos que ya está en memoria (búsqueda).
