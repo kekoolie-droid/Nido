@@ -18,6 +18,12 @@ const PAGINAS = {
 };
 // Páginas por categoría: la portada ya filtrada, con su título y su texto. Los precios son siempre los de los catálogos del día.
 const CATEGORIAS = {
+  "/categorias": {es:["Todas las categorías de ofertas | UnBuenPrecio", "Directorio de categorías y subcategorías con productos de tiendas afiliadas.", "Todas las categorías"], en:["All deal categories | UnBuenPrecio", "Directory of categories and subcategories with products from affiliate shops.", "All categories"]},
+  "/ofertas": {es:["Ofertas y bajadas de precio de hoy | UnBuenPrecio", "Los mayores descuentos, las bajadas de precio y las ofertas con cupón de nuestras tiendas.", "Ofertas de hoy"], en:["Today's deals and price drops | UnBuenPrecio", "The biggest discounts, price drops and deals with coupon from our shops.", "Today's deals"]},
+  "/comparar": {es:["Comparador de precios: el mismo producto en varias tiendas | UnBuenPrecio", "Productos con el mismo código EAN en varias tiendas y dónde salen más baratos.", "Comparador de precios"], en:["Price comparison: same product across shops | UnBuenPrecio", "Products with the same EAN code in several shops and where they cost less.", "Price comparison"]},
+  "/tiendas": {es:["Tiendas con ofertas y cupones | UnBuenPrecio", "Las tiendas afiliadas cuyos productos y cupones reunimos.", "Tiendas"], en:["Shops with deals and coupons | UnBuenPrecio", "The affiliate shops whose products and coupons we gather.", "Shops"]},
+  "/guardados": {noindex:true, es:["Guardados y alertas | UnBuenPrecio", "Tus productos guardados y tus alertas, solo en este navegador.", "Guardados y alertas"], en:["Saved and alerts | UnBuenPrecio", "Your saved products and alerts, only in this browser.", "Saved and alerts"]},
+  "/ofertas-otros": {noindex:true, cat:"Otros", es:["Otras ofertas de las tiendas | UnBuenPrecio", "Productos que no encajan en el resto de categorías.", "Otras ofertas"], en:["Other deals from the shops | UnBuenPrecio", "Products that don't fit the other categories.", "Other deals"]},
   "/rebajas-enero": {reb:true, es:["Rebajas de enero: descuentos reales de las tiendas | UnBuenPrecio", "Solo productos en los que la tienda publica el precio anterior, con su foto y ordenados por descuento. Zapatillas, ropa, joyería, hogar y más.", "Rebajas de <span>enero</span>"], en:["January sales: real shop discounts | UnBuenPrecio", "Only products where the shop publishes the previous price, with a photo and sorted by discount. Sneakers, clothing, jewellery, home and more.", "January <span>sales</span>"]},
   "/ofertas-zapatillas": {cat:"Zapatillas", es:["Zapatillas en oferta para hombre, mujer y niño | UnBuenPrecio", "Zapatillas de running, calle, pista y fútbol para hombre, mujer y niño, ordenadas por el descuento que publica cada tienda.", "Ofertas en <span>zapatillas</span>"], en:["Sneaker deals for men, women and kids | UnBuenPrecio", "Running, street, indoor and football shoes for men, women and kids, sorted by the discount each shop publishes.", "<span>Sneaker</span> deals"]},
   "/ofertas-ropa-deportiva": {cat:"Ropa deportiva", es:["Ropa deportiva en oferta | UnBuenPrecio", "Camisetas, sudaderas, chándales y pantalones de deporte para adulto y niño, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>ropa deportiva</span>"], en:["Sportswear deals | UnBuenPrecio", "Sports shirts, sweatshirts, tracksuits and shorts for adults and kids, sorted by the discount each shop publishes.", "<span>Sportswear</span> deals"]},
@@ -26,7 +32,6 @@ const CATEGORIAS = {
   "/ofertas-joyeria": {cat:"Joyería", es:["Joyería en oferta: anillos, pendientes y collares | UnBuenPrecio", "Anillos, pendientes, collares y pulseras de plata, acero y otros materiales, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>joyería</span>"], en:["Jewellery deals: rings, earrings and necklaces | UnBuenPrecio", "Rings, earrings, necklaces and bracelets in silver, steel and other materials, sorted by the discount each shop publishes.", "<span>Jewellery</span> deals"]},
   "/ofertas-perfumes": {cat:"Perfumes", es:["Perfumes y colonias en oferta | UnBuenPrecio", "Perfumes y colonias de hombre y mujer, de marcas conocidas y de autor, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>perfumes</span>"], en:["Perfume and cologne deals | UnBuenPrecio", "Perfumes and colognes for men and women, designer and niche, sorted by the discount each shop publishes.", "<span>Perfume</span> deals"]},
   "/ofertas-belleza-y-hogar": {cat:"Belleza y hogar", es:["Ofertas en cosmética, higiene y cuidado personal | UnBuenPrecio", "Cosmética, cuidado de la piel y del cabello, higiene y artículos para casa, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>belleza y hogar</span>"], en:["Beauty, hygiene and personal care deals | UnBuenPrecio", "Cosmetics, skin and hair care, hygiene and household items, sorted by the discount each shop publishes.", "<span>Beauty and home</span> deals"]},
-  "/ofertas-hogar-y-agua": {cat:"Hogar y agua", es:["Filtros de agua y ósmosis inversa en oferta | UnBuenPrecio", "Sistemas de ósmosis inversa, dispensadores y filtros de agua para casa, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>filtros de agua</span>"], en:["Water filter and reverse osmosis deals | UnBuenPrecio", "Reverse osmosis systems, dispensers and home water filters, sorted by the discount each shop publishes.", "<span>Water filter</span> deals"]},
   "/ofertas-salud": {cat:"Salud", es:["Glucómetros y tiras reactivas en oferta | UnBuenPrecio", "Glucómetros, tiras reactivas y otros productos de salud, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>salud</span>"], en:["Glucose meter and test strip deals | UnBuenPrecio", "Glucose meters, test strips and other health products, sorted by the discount each shop publishes.", "<span>Health</span> deals"]},
   "/ofertas-movilidad-electrica": {cat:"Movilidad eléctrica", es:["Patinetes y motos eléctricas en oferta | UnBuenPrecio", "Patinetes eléctricos, motos y recambios, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>movilidad eléctrica</span>"], en:["Electric scooter and motorbike deals | UnBuenPrecio", "Electric scooters, motorbikes and spare parts, sorted by the discount each shop publishes.", "<span>Electric mobility</span> deals"]},
   "/ofertas-electronica": {cat:"Electrónica", es:["Electrónica en oferta: informática, drones e iluminación | UnBuenPrecio", "Ordenadores, monitores, redes, proyectores, drones, energía e iluminación, ordenados por el descuento que publica cada tienda.", "Ofertas en <span>electrónica</span>"], en:["Electronics deals: computers, drones and lighting | UnBuenPrecio", "Computers, monitors, networking, projectors, drones, power and lighting, sorted by the discount each shop publishes.", "<span>Electronics</span> deals"]},
@@ -49,8 +54,7 @@ function idioma(res, ruta, ingles) {
   const pon = { element(e) { if (!puesto) { puesto = true; e.append(boton, { html: true }); } } };
   return new HTMLRewriter()
     .on("head", { element(e) { e.append(`<link rel="alternate" hreflang="es" href="${WEB + ruta}"><link rel="alternate" hreflang="en" href="${WEB + en(ruta)}"><link rel="alternate" hreflang="x-default" href="${WEB + ruta}">`, { html: true }); } })
-    .on(".bar nav", pon).on("body > header > div", pon)
-    .on(".bar > div", { element(e) { if (ruta === "/cupones") pon.element(e); } })
+    .on(".top .acc", pon)
     .transform(res);
 }
 
@@ -78,15 +82,53 @@ async function pagina(context, url, ruta, ingles) {
       const h = e.getAttribute("href"), i = h.search(/[?#]/), base = i < 0 ? h : h.slice(0, i);
       if (existe(base)) e.setAttribute("href", en(base) + (i < 0 ? "" : h.slice(i)));
     } });
+  if (ingles && ruta === "/") w = w
+    .on("#h1", { element(e) { e.setInnerContent("Find a product and see where it costs less"); } })
+    .on("#sub", { element(e) { e.setInnerContent("Deals from affiliate shops, the same product compared across shops and current coupons."); } });
+  if (cat && cat.noindex) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
   if (cat) w = w
-    .on("head", { element(e) { e.prepend(cat.reb ? "<script>window.REB=true</script>" : `<script>window.CAT=${JSON.stringify(cat.cat)}</script>`, { html: true }); } })
-    .on(".bn-head h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
-    .on(".bn-head .bn-sub", { element(e) { e.setInnerContent(desc); } });
+    .on("#h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
+    .on("#sub", { element(e) { e.setInnerContent(desc); } });
   else if (extra) w = w.on("main", { element(e) { e.setInnerContent(extra, { html: true }); } });
   const h = new Headers(res.headers);
   h.delete("etag"); h.delete("content-length");
   h.set("content-language", ingles ? "en" : "es");
   return idioma(w.transform(new Response(res.body, { status: 200, headers: h })), ruta, ingles);
+}
+
+// Fichas de producto (/p/categoría/trozo/huella/nombre): la misma plantilla. Solo se indexan las que comparan tiendas.
+const huella = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const escapa = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+async function ficha(context, url, ruta, ingles) {
+  const res = await context.env.ASSETS.fetch(new Request(new URL("/", url), { headers: { accept: "text/html" } }));
+  if (!res.ok) return res;
+  const partes = ruta.split("/"), h = partes[4];
+  let it = null;
+  const c = await context.env.ASSETS.fetch(new Request(new URL("/comparar.json", url)));
+  if (c.ok) it = (await c.json()).items.find((i) => i.o.some((o) => huella(o.l) === h));
+  const nombre = it ? it.n : (partes[5] || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase()) || "Producto";
+  const titulo = nombre + " | UnBuenPrecio", direccion = WEB + (ingles ? "/en" : "") + ruta;
+  const desc = ingles ? nombre + ": price, shops and price history." : nombre + ": precio, tiendas donde comprarlo y evolución del precio.";
+  const contenido = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  let w = new HTMLRewriter()
+    .on("title", { element(e) { e.setInnerContent(titulo); } })
+    .on('meta[name="description"]', contenido(desc))
+    .on('meta[property="og:title"]', contenido(titulo))
+    .on('meta[property="og:description"]', contenido(desc))
+    .on('meta[property="og:url"]', contenido(direccion))
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute("href", direccion); } })
+    .on('script[type="application/ld+json"]', { element(e) { e.remove(); } })
+    .on("#h1", { element(e) { e.setInnerContent(escapa(nombre), { html: true }); } })
+    .on("#sub", { element(e) { e.setInnerContent(""); } });
+  if (!it) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
+  if (ingles) w = w
+    .on("html", { element(e) { e.setAttribute("lang", "en"); } })
+    .on("head", { element(e) { e.prepend('<script src="/en.js"></script>', { html: true }); } })
+    .on("a[href]", { element(e) { const a = e.getAttribute("href"); if (existe(a)) e.setAttribute("href", en(a)); } });
+  const cabeceras = new Headers(res.headers);
+  cabeceras.delete("etag"); cabeceras.delete("content-length");
+  cabeceras.set("content-language", ingles ? "en" : "es");
+  return idioma(w.transform(new Response(res.body, { status: 200, headers: cabeceras })), ruta, ingles);
 }
 
 // Las rebajas de enero solo existen en diciembre y enero; el resto del año llevan a la portada.
@@ -140,7 +182,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + "</body></html>";
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js"></script></body></html>';
 }
 
 async function atender(context) {
@@ -155,11 +197,13 @@ async function atender(context) {
   if (p === "/en") return Response.redirect(new URL("/en/" + url.search, url).toString(), 301);
   if (p.startsWith("/en/")) {
     const ruta = p.slice(3).replace(/\.html$/, "").replace(/^\/index$/, "/");
+    if (ruta.startsWith("/p/")) return ficha(context, url, ruta, true);
     if (!existe(ruta) || (ruta === "/rebajas-enero" && !temporada())) return Response.redirect(new URL("/en/", url).toString(), 302);
     if (en(ruta) !== p) return Response.redirect(new URL(en(ruta) + url.search, url).toString(), 301);
     return pagina(context, url, ruta, true);
   }
   const limpia = p.replace(/(\.html|\/)$/, "");
+  if (p.startsWith("/p/")) return ficha(context, url, p, false);
   if (p === "/sitemap.xml") {
     const res = await context.next();
     if (!res.ok) return res;
@@ -177,6 +221,8 @@ async function atender(context) {
     return new Response(paginaCodigo(html, limpia, t), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" } });
   }
   if (limpia === "/rebajas-enero" && !temporada()) return Response.redirect(new URL("/", url).toString(), 302);
+  // Categoría sin productos desde que se quitó Waterdrop: a la portada.
+  if (limpia === "/ofertas-hogar-y-agua") return Response.redirect(new URL("/", url).toString(), 302);
   if (Object.prototype.hasOwnProperty.call(CATEGORIAS, limpia)) {
     if (limpia !== p) return Response.redirect(new URL(limpia + url.search, url).toString(), 301);
     return pagina(context, url, limpia, false);
