@@ -82,6 +82,9 @@ async function pagina(context, url, ruta, ingles) {
       const h = e.getAttribute("href"), i = h.search(/[?#]/), base = i < 0 ? h : h.slice(0, i);
       if (existe(base)) e.setAttribute("href", en(base) + (i < 0 ? "" : h.slice(i)));
     } });
+  if (ingles && ruta === "/") w = w
+    .on("#h1", { element(e) { e.setInnerContent("Find a product and see where it costs less"); } })
+    .on("#sub", { element(e) { e.setInnerContent("Deals from affiliate shops, the same product compared across shops and current coupons."); } });
   if (cat && cat.noindex) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
   if (cat) w = w
     .on("#h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
