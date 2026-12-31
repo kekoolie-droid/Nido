@@ -550,7 +550,7 @@ async function vFicha() {
   const cat = R && R.cats.find(c => c.id === x.c);
   titula("", "", [[T("Categorías", "Categories"), U("/categorias")], cat ? [nombreCat(cat), U("/ofertas-" + cat.id)] : [x.b]]);
   $h.parentNode.hidden = false; $h.hidden = true;
-  document.title = x.n + " | UnBuenPrecio";
+  document.title = x.n + T(": precio", ": price") + " | UnBuenPrecio";
   const f = el("article", "ficha"), izq = el("div", "foto"), der = el("div");
   const im = foto(x); im.loading = "eager"; im.src = x.i.replace("w=200&h=200", "w=600&h=600"); izq.append(im);
   if (pc(x) > 0) izq.append(el("em", "dto", "−" + pc(x) + "%"));
