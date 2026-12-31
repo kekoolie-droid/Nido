@@ -106,6 +106,12 @@ async function ficha(context, url, ruta, ingles) {
   let it = null;
   const c = await context.env.ASSETS.fetch(new Request(new URL("/comparar.json", url)));
   if (c.ok) it = (await c.json()).items.find((i) => i.o.some((o) => huella(o.l) === h));
+  // ficha de un producto que venden varias tiendas: /p/categoría/m<trozo>/EAN/nombre
+  if (!it && /^m\d+$/.test(partes[3] || "") && /^[a-z0-9-]+$/.test(partes[2] || "")) {
+    const m = await context.env.ASSETS.fetch(new Request(new URL("/datos/m-" + partes[2] + "-" + partes[3].slice(1) + ".json", url)));
+    const a = m.ok && (await m.json().catch(() => ({ items: [] }))).items.find((x) => x[6] === h);
+    if (a) it = { n: a[0] };
+  }
   const nombre = it ? it.n : (partes[5] || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase()) || "Producto";
   const titulo = nombre + " | UnBuenPrecio", direccion = WEB + (ingles ? "/en" : "") + ruta;
   const desc = ingles ? nombre + ": price, shops and price history." : nombre + ": precio, tiendas donde comprarlo y evolución del precio.";

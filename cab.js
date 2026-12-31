@@ -11,6 +11,34 @@
     const i = e.target.querySelector("input"), q = i.value.trim();
     if (!q) { e.preventDefault(); i.focus() } else if (q.toLowerCase() === "nocontar") { e.preventDefault(); location.href = "/?nocontar" }
   });
+  // Sugerencias del buscador: categorías y productos que venden varias tiendas. Se descargan al empezar a escribir.
+  const llano = t => " " + String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const U = p => en ? "/en" + p : p, baja = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+  let datos = null, turno = 0;
+  const carga = () => datos || (datos = Promise.all([baja("/datos/resumen.json"), baja("/datos/m-lista.json")]));
+  const quita = () => document.querySelectorAll(".sug").forEach(u => u.remove());
+  document.addEventListener("input", async e => {
+    const i = e.target; if (!i.matches || !i.matches("form.bq input")) return;
+    const q = llano(i.value).trim(), yo = ++turno; if (q.length < 2) return quita();
+    const [R, ML] = await carga(); if (yo !== turno) return;
+    const ws = q.split(" "), casa = t => { const l = llano(t); return ws.every(w => l.includes(" " + w)) }, L = [];
+    if (R) R.cats.forEach(c => {
+      if (casa(c.es + " " + c.en)) L.push([en ? c.en : c.es, U("/ofertas-" + c.id), en ? "Category" : "Categoría"]);
+      c.sub.forEach(x => { if (casa(x.es + " " + x.en)) L.push([en ? x.en : x.es, U("/ofertas-" + c.id) + "?sub=" + x.id, en ? c.en : c.es]) });
+    });
+    L.splice(4);
+    if (ML) for (let k = 0, n = 0; k < ML.items.length && n < 6; k++) {
+      const [nom, marca, ci, ch, , p, , tis, id] = ML.items[k]; if (!casa(nom + " " + marca)) continue; n++;
+      const eur = (p / 100).toFixed(2);
+      L.push([nom, U("/p/" + ML.c[ci] + "/m" + ch + "/" + id + "/" + llano(nom).trim().replace(/ /g, "-").slice(0, 70)), (en ? "from €" + eur + " · " + tis.length + " shops" : "desde " + eur.replace(".", ",") + " € · " + tis.length + " tiendas")]);
+    }
+    quita(); if (!L.length) return;
+    const ul = document.createElement("ul"); ul.className = "sug";
+    L.forEach(([t, u, d]) => { const li = document.createElement("li"), a = document.createElement("a"), s = document.createElement("small"); a.href = u; a.textContent = t; s.textContent = d; a.append(s); li.append(a); ul.append(li) });
+    i.form.append(ul);
+  });
+  document.addEventListener("click", e => { if (!e.target.closest("form.bq")) quita() });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") quita() });
   const m = new Date().getUTCMonth();
   if (m !== 11 && m !== 0) document.querySelectorAll(".rb").forEach(a => a.remove());
   // La web se puede instalar como aplicación; no hay nada en tiendas ni cuentas.
