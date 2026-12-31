@@ -119,9 +119,11 @@ function corazon(x) {
 }
 const direccion = x => U("/p/" + (x.c || "otros") + "/" + (x.r || "x") + "/" + (x.id || huella(x.l)) + "/" + (slug(x.n).slice(0, 70).replace(/-$/, "") || "producto"));
 const precio = x => { const p = el("div", "pre"); if (x.d || x.k > 1) p.append(el("small", "", T("desde", "from"))); p.append(eur(x.p)); if (x.o) p.append(el("s", "", eur(x.o))); return p };
+// Texto alternativo: el nombre del producto y, si no la lleva, la marca.
+const alt = x => x.b && !llano(x.n).includes(llano(x.b)) ? x.n + " - " + x.b : x.n;
 // Un producto sin foto no se enseña.
 function foto(x, caja) {
-  const im = el("img"); let v = 0; im.loading = "lazy"; im.alt = x.n;
+  const im = el("img"); let v = 0; im.loading = "lazy"; im.decoding = "async"; im.width = im.height = 200; im.alt = alt(x);
   im.onerror = () => { if (v++ < 1) setTimeout(() => { im.removeAttribute("src"); im.src = x.i }, 3000); else if (caja && navigator.onLine) caja.remove() };
   im.src = x.i; return im;
 }
@@ -322,7 +324,7 @@ const tdsTiendas = L => {
 const comoOferta = it => { const o = it.o[0]; return { n: it.n, b: it.b, i: it.i, l: o.l, p: o.p, o: o.a, t: o.t, cat: it.cat, c: slug(it.cat || "Otros"), r: "x" } };
 const dif = it => +(it.o[it.o.length - 1].p - it.o[0].p).toFixed(2);
 function filaCmp(it) {
-  const d = el("div", "cmpf"), url = direccion(comoOferta(it)), im = el("img"); im.loading = "lazy"; im.src = it.i; im.alt = ""; im.onerror = () => d.remove();
+  const d = el("div", "cmpf"), url = direccion(comoOferta(it)), im = el("img"); im.loading = "lazy"; im.width = im.height = 64; im.src = it.i; im.alt = alt(it); im.onerror = () => d.remove();
   const celda = (o, t) => { const s = el("span"); s.append(el("small", "", t + " " + o.t), el("b", "", eur(o.p))); return s };
   d.append(im, link("nom", url, it.n), celda(it.o[0], T("En", "At")), celda(it.o[it.o.length - 1], T("Frente a", "Versus")), link("dif", url, eur(dif(it)) + T(" menos", " less")));
   return d;
@@ -330,7 +332,7 @@ function filaCmp(it) {
 const comparados = una(() => json("/datos/comparar-top.json"));
 const indiceVarias = una(() => json("/datos/m-lista.json"));
 function filaDif(x) {
-  const d = el("div", "cmpf"), url = direccion(x), im = el("img"); im.loading = "lazy"; im.src = x.i; im.alt = ""; im.onerror = () => d.remove();
+  const d = el("div", "cmpf"), url = direccion(x), im = el("img"); im.loading = "lazy"; im.width = im.height = 64; im.src = x.i; im.alt = alt(x); im.onerror = () => d.remove();
   const celda = (p, t) => { const s = el("span"); s.append(el("small", "", t), el("b", "", eur(p))); return s };
   d.append(im, link("nom", url, x.n), celda(x.pa, T("En ", "At ") + x.a), celda(x.pz, T("Frente a ", "Versus ") + x.z), link("dif", url, eur(x.pz - x.pa) + T(" menos", " less")));
   return d;
@@ -552,7 +554,7 @@ async function vFicha() {
   $h.parentNode.hidden = false; $h.hidden = true;
   document.title = x.n + T(": precio", ": price") + " | UnBuenPrecio";
   const f = el("article", "ficha"), izq = el("div", "foto"), der = el("div");
-  const im = foto(x); im.loading = "eager"; im.src = x.i.replace("w=200&h=200", "w=600&h=600"); izq.append(im);
+  const im = foto(x); im.loading = "eager"; im.fetchPriority = "high"; im.width = im.height = 600; im.src = x.i.replace("w=200&h=200", "w=600&h=600"); izq.append(im);
   if (pc(x) > 0) izq.append(el("em", "dto", "−" + pc(x) + "%"));
   izq.append(corazon(x));
   der.append(tienda(x), el("h1", "", x.n), el("p", "nota", T("Marca: ", "Brand: ") + x.b), precio(x), el("span", "dic", dicho(x)));

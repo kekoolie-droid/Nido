@@ -144,6 +144,22 @@ async function pagina(context, url, ruta, ingles) {
   return idioma(conGuia(w.transform(new Response(res.body, { status: 200, headers: h })), ingles ? "" : await guia(context, url, ruta)), ruta, ingles);
 }
 
+// Imágenes de producto: las de los feeds autorizados, en el tamaño de la ficha.
+const grande = (u) => String(u).replace("w=200&h=200", "w=600&h=600");
+const llano = (t) => " " + String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const textoAlt = (n, b) => b && !llano(n).includes(llano(b)) ? n + " - " + b : n;
+// Sitemap de imágenes: las fichas con mayor diferencia entre tiendas, sacadas de los datos del día.
+async function sitemapImagenes(context, url) {
+  const r = await context.env.ASSETS.fetch(new Request(new URL("/datos/comparar-top.json", url)));
+  const items = r.ok ? (await r.json().catch(() => ({ items: [] }))).items : [];
+  const xml = items.filter((x) => x.i && x.id && /^m\d+$/.test(x.r || "")).map((x) => {
+    const nombre = llano(x.n).trim().replace(/ /g, "-").slice(0, 70).replace(/-$/, "") || "producto";
+    return `<url><loc>${escapa(WEB + "/p/" + x.c + "/" + x.r + "/" + x.id + "/" + nombre)}</loc><image:image><image:loc>${escapa(grande(x.i))}</image:loc></image:image></url>`;
+  }).join("\n");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${xml}\n</urlset>\n`,
+    { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
 // Fichas de producto (/p/categoría/trozo/huella/nombre): la misma plantilla. Solo se indexan las que comparan tiendas.
 const huella = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const escapa = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -154,14 +170,23 @@ async function ficha(context, url, ruta, ingles) {
   let it = null;
   const c = await context.env.ASSETS.fetch(new Request(new URL("/comparar.json", url)));
   if (c.ok) it = (await c.json()).items.find((i) => i.o.some((o) => huella(o.l) === h));
+  let dato = null, trozo = null; // ficha con datos del día: imagen, marca, precio mínimo y tiendas
   // ficha de un producto que venden varias tiendas: /p/categoría/m<trozo>/EAN/nombre
   if (!it && /^m\d+$/.test(partes[3] || "") && /^[a-z0-9-]+$/.test(partes[2] || "")) {
-    const m = await context.env.ASSETS.fetch(new Request(new URL("/datos/m-" + partes[2] + "-" + partes[3].slice(1) + ".json", url)));
-    const a = m.ok && (await m.json().catch(() => ({ items: [] }))).items.find((x) => x[6] === h);
-    if (a) it = { n: a[0] };
+    // al cambiar el catálogo un producto puede pasar al trozo de al lado: se mira también ahí
+    const k = +partes[3].slice(1);
+    for (const j of [k, k - 1, k + 1]) {
+      if (j < 0) continue;
+      const m = await context.env.ASSETS.fetch(new Request(new URL("/datos/m-" + partes[2] + "-" + j + ".json", url)));
+      const a = m.ok && (await m.json().catch(() => ({ items: [] }))).items.find((x) => x[6] === h);
+      if (a) { dato = a; trozo = "m" + j; it = { n: a[0] }; break; }
+    }
   }
   const nombre = it ? it.n : (partes[5] || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase()) || "Producto";
-  const titulo = nombre + (ingles ? ": price" : ": precio") + " | UnBuenPrecio", direccion = WEB + (ingles ? "/en" : "") + ruta;
+  if (trozo && trozo !== partes[3]) partes[3] = trozo;
+  const titulo = nombre + (ingles ? ": price" : ": precio") + " | UnBuenPrecio", direccion = WEB + (ingles ? "/en" : "") + (trozo ? partes.join("/") : ruta);
+  const imagen = dato ? grande(dato[2]) : it && it.i ? grande(it.i) : "";
+  const marca = dato ? dato[1] : it && it.b;
   const desc = ingles ? nombre + ": price, shops and price history." : nombre + ": precio, tiendas donde comprarlo y evolución del precio.";
   const contenido = (v) => ({ element(e) { e.setAttribute("content", v); } });
   let w = new HTMLRewriter()
@@ -174,6 +199,19 @@ async function ficha(context, url, ruta, ingles) {
     .on('script[type="application/ld+json"]', { element(e) { e.remove(); } })
     .on("#h1", { element(e) { e.setInnerContent(escapa(nombre), { html: true }); } })
     .on("#sub", { element(e) { e.setInnerContent(""); } });
+  if (imagen) {
+    // La foto va ya en el HTML, para que se pueda rastrear; app.js la sustituye por la ficha completa.
+    w = w
+      .on('meta[property="og:image"]', contenido(imagen))
+      .on("#v", { element(e) { e.append(`<figure class="previa"><img src="${escapa(imagen)}" alt="${escapa(textoAlt(nombre, marca))}" width="600" height="600" fetchpriority="high"></figure>`, { html: true }); } });
+  }
+  if (dato && imagen) {
+    const producto = { "@context": "https://schema.org", "@type": "Product", name: nombre, image: [imagen], url: direccion,
+      offers: { "@type": "AggregateOffer", priceCurrency: "EUR", lowPrice: (dato[3] / 100).toFixed(2), offerCount: dato[5].length } };
+    if (marca) producto.brand = { "@type": "Brand", name: marca };
+    if (/^\d{13}$/.test(h)) producto.gtin13 = h;
+    w = w.on("head", { element(e) { e.append('<script type="application/ld+json">' + JSON.stringify(producto).replace(/</g, "\\u003c") + "</script>", { html: true }); } });
+  }
   if (!it) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
   if (ingles) w = w
     .on("html", { element(e) { e.setAttribute("lang", "en"); } })
@@ -236,7 +274,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202612311614"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202612311625"></script></body></html>';
 }
 
 async function atender(context) {
@@ -258,6 +296,7 @@ async function atender(context) {
   }
   const limpia = p.replace(/(\.html|\/)$/, "");
   if (p.startsWith("/p/")) return ficha(context, url, p, false);
+  if (p === "/sitemap-imagenes.xml") return sitemapImagenes(context, url);
   if (p === "/sitemap.xml") {
     const res = await context.next();
     if (!res.ok) return res;

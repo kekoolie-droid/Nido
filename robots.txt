@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://unbuenprecio.com/sitemap.xml
+Sitemap: https://unbuenprecio.com/sitemap-imagenes.xml
