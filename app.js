@@ -370,12 +370,16 @@ async function vPortada() {
   [["Zapatillas running", "Running shoes"], ["Perfume hombre", "Men's perfume"], ["Cafetera", "Coffee maker"], ["Portátil", "Laptop"], ["Neumáticos 205 55 R16", "Tyres 205 55 R16"], ["LEGO", "LEGO"]].forEach(([es, en]) => pop.append(link("", U("/") + "?q=" + encodeURIComponent(es), T(es, en))));
   $h.parentNode.append(f, pop);
   const ap = document.getElementById("app"), am = document.getElementById("appm");
-  if (ap && am) $h.parentNode.append(ap.parentNode, am);
+  if (ap && am) { pop.append(ap.parentNode); $h.parentNode.append(am) }
   $v.append(cargando());
   const [R, top, C] = await Promise.all([resumen(), json("/datos/top.json"), comparados(), extras()]);
   if (!R) { $v.textContent = ""; $v.append(vacio(T("Ahora mismo no podemos cargar las ofertas. Vuelve en unos minutos.", "We can't load the deals right now. Try again in a few minutes."))); return }
   const nt = Object.keys(R.tiendas).length;
-  titula(null, T(num(R.total) + " productos de " + nt + " tiendas; " + num(R.comparables || 0) + " los vende más de una y ves todos sus precios juntos. Actualizado el " + fecha(R.fecha) + ".", num(R.total) + " products from " + nt + " shops; " + num(R.comparables || 0) + " are sold by more than one, with all their prices side by side. Updated " + fecha(R.fecha) + "."));
+  $s.textContent = ""; $s.className = "datos"; $s.hidden = false;
+  [[num(R.total), T("productos", "products"), "/categorias"], [num(nt), T("tiendas", "shops"), "/tiendas"], [num(R.comparables || 0), T("en varias tiendas", "in several shops"), "/comparar"], [fecha(R.fecha), T("Actualizado", "Updated")]].forEach(([n, txt, u]) => {
+    const c = u ? link("", U(u)) : el("span");
+    c.append(...(u ? [el("b", "", n), " " + txt] : [txt + " ", el("b", "", n)])); $s.append(c);
+  });
   $v.textContent = "";
   const tira = el("nav", "tira"); tira.setAttribute("aria-label", T("Categorías", "Categories"));
   R.cats.filter(c => c.id !== "otros").forEach(c => { const a = link("", U("/ofertas-" + c.id)); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[c.id] || ICO.otros) + '"/></svg>'; a.append(el("span", "", nombreCat(c))); tira.append(a) });
