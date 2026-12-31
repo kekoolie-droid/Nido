@@ -233,3 +233,9 @@ span.cpn{justify-content:flex-start}
 .tabla .quien .lg-t,.tabla .quien .lg-i{flex:0 0 auto}
 .desc{white-space:pre-line;font-size:.92rem}
 @media(max-width:520px){.tabla li{grid-template-columns:minmax(0,1fr) auto}.tabla li .boton{grid-column:1/-1;text-align:center}}
+
+/* Guía al pie de cada página: ayuda para comprar y accesos a búsquedas habituales */
+.guia{margin-top:56px}
+.guia h2{font:700 1.35rem var(--titular);margin:0 0 10px}
+.guia h3{font-size:.95rem;margin:18px 0 8px}
+.guia p{max-width:70ch;color:var(--gris);line-height:1.6;margin:0 0 8px}
