@@ -8,6 +8,24 @@ const eur = v => { const s = (+v).toFixed(2); return EN ? "€" + s : s.replace(
 const pc = x => x.o ? Math.round((1 - x.p / x.o) * 100) : 0;
 const el = (n, cl, t) => { const e = document.createElement(n); if (cl) e.className = cl; if (t != null) e.textContent = t; return e };
 const link = (cl, href, t) => { const a = el("a", cl, t); a.href = href; return a };
+// las categorías avanzan solas y en bucle (Keko, 31-12); se paran con el ratón encima, al tocarlas o con el teclado
+function carrusel(t) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const n = t.children.length;
+  [...t.children].forEach(a => { const b = a.cloneNode(true); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; t.append(b) });
+  t.classList.add("gira");
+  let x = 0, quieto = false, espera = 0, antes = performance.now();
+  ["pointerenter", "touchstart", "focusin"].forEach(e => t.addEventListener(e, () => quieto = true, { passive: true }));
+  ["pointerleave", "touchend", "touchcancel", "focusout"].forEach(e => t.addEventListener(e, () => quieto = false, { passive: true }));
+  const paso = ahora => {
+    if (!t.isConnected) return;
+    const dt = Math.max(0, Math.min(ahora - antes, 50)), vuelta = t.children[n].offsetLeft - t.children[0].offsetLeft; antes = ahora;
+    if (Math.abs(t.scrollLeft - x) > 2) { x = t.scrollLeft; espera = ahora + 1500 }  // lo ha movido la persona
+    else if (!quieto && ahora > espera && vuelta > 0) { x = (x + dt * .035) % vuelta; t.scrollLeft = x }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(t0 => { antes = t0; requestAnimationFrame(paso) });
+}
 const afil = (cl, href, t) => { const a = link(cl, href, t); a.target = "_blank"; a.rel = "sponsored noopener"; return a };
 const llano = t => " " + String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const slug = t => llano(t).trim().replace(/ /g, "-");
@@ -358,7 +376,7 @@ async function vPortada() {
   $v.textContent = "";
   const tira = el("nav", "tira"); tira.setAttribute("aria-label", T("Categorías", "Categories"));
   R.cats.filter(c => c.id !== "otros").forEach(c => { const a = link("", U("/ofertas-" + c.id)); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[c.id] || ICO.otros) + '"/></svg>'; a.append(el("span", "", nombreCat(c))); tira.append(a) });
-  $v.append(tira);
+  $v.append(tira); carrusel(tira);
   if (C) {
     $v.append(seccion(T("Comparados en más tiendas", "Compared across most shops"), rejilla(C.destacados.slice(0, 10)), [T("Abrir el comparador", "Open price comparison"), U("/comparar")]));
     const l = el("div", "cmpl"); porTurnos(C.items, x => x.c).slice(0, 6).forEach(x => l.append(filaDif(x)));
