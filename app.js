@@ -352,7 +352,8 @@ const REBAJADOS = "&rh=p_8%3A10-", USADOS = "&rh=n%3A599364031%2Cp_n_condition-t
 const franjaAmazon = cs => { const d = el("div", "amz"); d.append(el("b", "", T("¿Buscas más? Mira también en Amazon.", "Looking for more? Check Amazon too.")), amazon(AMZ[cs], REBAJADOS, T("Ver ofertas en Amazon", "See deals on Amazon"))); return d };
 function ocio() {
   const d = el("div", "amz ocio"), g = el("div", "bts");
-  [["Libros de segunda mano", "Second-hand books", "", USADOS], ["Cómics de segunda mano", "Second-hand comics", "cómics y manga", USADOS], ["Ofertas en juegos de mesa", "Board game deals", "juegos de mesa", REBAJADOS], ["Ofertas en videojuegos", "Video game deals", "videojuegos", REBAJADOS]].forEach(([es, en, q, f]) => g.append(amazon(q, f, T(es, en))));
+  const ICONOS = ["M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 19.7 4 20.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z", "M4 5h16v11h-7l-5 4v-4H4zM12 8v3.5M12 13.6v.1", "M5 5h14v14H5zM9 9v.1M15 9v.1M12 12v.1M9 15v.1M15 15v.1", "M7 8h10a5 5 0 0 1 0 10c-1.6 0-2.4-2-3.5-2h-3c-1.1 0-1.9 2-3.5 2A5 5 0 0 1 7 8zM8 11v4M6 13h4M16 12v.1M18 14v.1"];
+  [["Libros de segunda mano", "Second-hand books", "", USADOS], ["Cómics de segunda mano", "Second-hand comics", "cómics y manga", USADOS], ["Ofertas en juegos de mesa", "Board game deals", "juegos de mesa", REBAJADOS], ["Ofertas en videojuegos", "Video game deals", "videojuegos", REBAJADOS]].forEach(([es, en, q, f], i) => { const a = amazon(q, f, T(es, en), "ocio-a"); a.insertAdjacentHTML("afterbegin", '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONOS[i] + '"/></svg></i>'); g.append(a) });
   d.append(el("b", "", T("Libros, cómics y juegos en Amazon", "Books, comics and games on Amazon")), g);
   return d;
 }

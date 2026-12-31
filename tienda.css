@@ -104,6 +104,19 @@ span.cpn{justify-content:flex-start}
 .activos button{background:var(--violeta-s);border-color:transparent;color:var(--violeta)}
 .amz{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px;background:var(--niebla);border-radius:var(--r);padding:14px 16px}
 .amz.ocio .bts{display:flex;flex-wrap:wrap;gap:8px}
+/* bloque de libros, cómics y juegos, más llamativo (Keko, 31-12) */
+.amz.ocio{display:block;padding:24px 22px 26px;color:#fff;background:linear-gradient(115deg,#3a17a8,#7a2fd6 48%,#d9246b);box-shadow:0 14px 34px rgba(90,30,160,.28)}
+.amz.ocio>b{display:block;font:800 clamp(1.3rem,3.4vw,1.9rem)/1.15 var(--titular);text-align:center;margin-bottom:18px}
+.amz.ocio .bts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ocio-a{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;color:#1d1430;border-radius:16px;padding:20px 12px;text-align:center;font-weight:800;line-height:1.25;text-decoration:none;border-bottom:5px solid var(--c);transition:transform .2s,box-shadow .2s}
+.ocio-a:hover,.ocio-a:focus-visible{transform:translateY(-5px);box-shadow:0 14px 26px rgba(20,8,50,.35)}
+.ocio-a i{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--c);animation:ocio 3.2s ease-in-out infinite}
+.ocio-a svg{width:32px;height:32px;fill:none;stroke:#1d1430;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ocio-a:nth-child(1){--c:#ffb020}.ocio-a:nth-child(2){--c:#4fd3e8}.ocio-a:nth-child(3){--c:#ff8fb8}.ocio-a:nth-child(4){--c:#86e08a}
+.ocio-a:nth-child(2) i{animation-delay:.25s}.ocio-a:nth-child(3) i{animation-delay:.5s}.ocio-a:nth-child(4) i{animation-delay:.75s}
+@keyframes ocio{50%{transform:translateY(-7px)}}
+@media(max-width:720px){.amz.ocio{padding:18px 12px}.amz.ocio .bts{grid-template-columns:repeat(2,1fr);gap:10px}}
+@media(prefers-reduced-motion:reduce){.ocio-a,.ocio-a i{animation:none;transition:none}}
 .portada .cabp #app{margin-top:4px}
 
 /* Ficha */
