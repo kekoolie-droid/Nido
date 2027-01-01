@@ -475,12 +475,14 @@ async function bolsaPortada() {
   return t && { fecha: t.fecha, dto: t.dto, dest: C ? C.destacados : [], dif: C ? C.items : [] };
 }
 const mezcla = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]] } return L };
+// Neumáticos, fuera de la portada (Keko, 01-01-2027); su categoría, fichas y buscador siguen.
+const neumatico = x => x.c === "neumaticos" || /neum[aá]tico|\btyres?\b/i.test(x.n);
 // n al azar, sin que una tienda o una categoría se lleve más de un tercio ni se repita lo de otro bloque. Nadie tiene
 // sitio fijo: con turnos por tienda, la única bajada de una tienda salía siempre.
 function sorteo(L, n, ya) {
   const tope = Math.ceil(n / 3), van = {}, out = [], resto = [];
   const pon = x => { if (out.length < n && !ya.has(x.l) && !ya.has(x.n)) { out.push(x); ya.add(x.l).add(x.n) } };
-  mezcla(L.filter(x => x.i && !cruzada(x))).forEach(x => {
+  mezcla(L.filter(x => x.i && !cruzada(x) && !neumatico(x))).forEach(x => {
     const t = "t " + x.t, c = "c " + x.c;
     if (van[t] >= tope || van[c] >= tope) resto.push(x); else { const antes = out.length; pon(x); if (out.length > antes) { van[t] = (van[t] || 0) + 1; van[c] = (van[c] || 0) + 1 } }
   });
@@ -495,7 +497,7 @@ async function vPortada() {
   const i = el("input"); i.type = "search"; i.name = "q"; i.maxLength = 80; i.placeholder = T("Producto, marca o tienda", "Product, brand or shop"); i.setAttribute("aria-label", T("Buscar productos", "Search products"));
   f.append(i, el("button", "", T("Buscar", "Search")));
   const pop = el("div", "pop");
-  [["Zapatillas running", "Running shoes"], ["Perfume hombre", "Men's perfume"], ["Cafetera", "Coffee maker"], ["Portátil", "Laptop"], ["Neumáticos 205 55 R16", "Tyres 205 55 R16"], ["LEGO", "LEGO"]].forEach(([es, en]) => pop.append(link("", U("/") + "?q=" + encodeURIComponent(es), T(es, en))));
+  [["Zapatillas running", "Running shoes"], ["Perfume hombre", "Men's perfume"], ["Cafetera", "Coffee maker"], ["Portátil", "Laptop"], ["Auriculares", "Headphones"], ["LEGO", "LEGO"]].forEach(([es, en]) => pop.append(link("", U("/") + "?q=" + encodeURIComponent(es), T(es, en))));
   $h.parentNode.append(f, pop);
   const ap = document.getElementById("app"), am = document.getElementById("appm");
   if (ap && am) { pop.append(ap.parentNode); $h.parentNode.append(am) }
@@ -511,7 +513,7 @@ async function vPortada() {
   });
   $v.textContent = "";
   const tira = el("nav", "tira"); tira.setAttribute("aria-label", T("Categorías", "Categories"));
-  R.cats.filter(c => c.id !== "otros").forEach(c => { const a = link("", U("/ofertas-" + c.id)); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[c.id] || ICO.otros) + '"/></svg>'; a.append(el("span", "", nombreCat(c))); tira.append(a) });
+  R.cats.filter(c => c.id !== "otros" && c.id !== "neumaticos").forEach(c => { const a = link("", U("/ofertas-" + c.id)); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[c.id] || ICO.otros) + '"/></svg>'; a.append(el("span", "", nombreCat(c))); tira.append(a) });
   $v.append(tira); carrusel(tira);
   const hay = vigente(B);
   if (hay && B.dest.length) $v.append(seccion(T("Comparados en más tiendas", "Compared across most shops"), rejilla(sorteo(B.dest, 10, ya)), [T("Abrir el comparador", "Open price comparison"), U("/comparar")]));
@@ -523,9 +525,9 @@ async function vPortada() {
   const bajan = PRE && PRE.b ? PRE.b.map(x => ({ ...x, t: x.t || x.b, c: slug(x.cat || "Otros"), r: "x" })) : [];
   if (bajan.length >= 5) $v.append(seccion(T("Han bajado de precio", "Price drops"), rejilla(sorteo(bajan, 10, ya)), [T("Ver todas las bajadas", "All price drops"), U("/ofertas") + "?ver=bajadas"]));
   if (hay && B.dto.length) $v.append(seccion(T("Mayores descuentos de hoy", "Today's biggest discounts"), rejilla(sorteo(B.dto, 10, ya)), [T("Ver más ofertas", "More deals"), U("/ofertas")]));
-  const cat = seccion(T("Todas las categorías", "All categories"), null, [T("Ver el directorio completo", "Full directory"), U("/categorias")]); await directorio(cat, R, 4); $v.append(cat, ocio());
+  const cat = seccion(T("Categorías", "Categories"), null, [T("Ver el directorio completo", "Full directory"), U("/categorias")]); await directorio(cat, { ...R, cats: R.cats.filter(c => c.id !== "neumaticos") }, 4); $v.append(cat, ocio());
   if (CUP.size) $v.append(seccion(T("Cupones activos", "Active coupons"), cupones(4), [T("Todos los cupones", "All coupons"), U("/cupones")]));
-  $v.append(seccion(T("Tiendas", "Shops"), tdsTiendas(Object.entries(R.tiendas).slice(0, 12)), [T("Todas las tiendas", "All shops"), U("/tiendas")]));
+  $v.append(seccion(T("Tiendas", "Shops"), tdsTiendas(Object.entries(R.tiendas).filter(([t]) => !/neum/i.test(t)).slice(0, 12)), [T("Todas las tiendas", "All shops"), U("/tiendas")]));
   const como = el("div", "como");
   [[T("Precios de la tienda", "Shop prices"), T("Cada precio sale del catálogo que publica la tienda. No ponemos precios propios.", "Every price comes from the shop's own catalogue. We set none ourselves.")],
   [T("Rebajas sin inventar", "No made-up discounts"), T("Solo marcamos descuento frente al precio anterior que declara la tienda.", "We only show a discount against the previous price the shop declares.")],

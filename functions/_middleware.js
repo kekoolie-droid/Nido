@@ -163,7 +163,7 @@ async function comparadas(ruta, ingles) {
   // En la portada, otras fichas en cada visita (como el resto de sus bloques) y como mucho 3 por categoría.
   const azar = ruta === "/", orden = azar ? d.items.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]) : d.items;
   for (const x of orden) {
-    if (!/^m\d+$/.test(x.r || "") || !x.id || !x.i || !(+x.p > 0) || !(x.k > 1) || (cs && x.c !== cs)) continue;
+    if (!/^m\d+$/.test(x.r || "") || !x.id || !x.i || !(+x.p > 0) || !(x.k > 1) || (cs && x.c !== cs) || (azar && x.c === "neumaticos")) continue;
     const m = x.c + "|" + x.b;
     if ((marcas[m] = (marcas[m] || 0) + 1) > 2) continue;
     if (!porCat.has(x.c)) porCat.set(x.c, []);
@@ -364,7 +364,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011857"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011911"></script></body></html>';
 }
 
 async function atender(context) {
