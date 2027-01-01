@@ -1,6 +1,17 @@
 // 1) Redirige direcciones antiguas y www al dominio propio, conservando ruta y busqueda.
 // 2) Versión en inglés: /en/… sirve la misma página en castellano, con cabecera en inglés y /en.js traduciendo los textos.
 const WEB = "https://unbuenprecio.com";
+// datos/ no está en git (cambia entero cada día): _normas/publica.sh lo sube directo a Cloudflare y aquí se sirve en /datos/.
+const DATOS = "https://datos.unbuenprecio.pages.dev";
+const leeDato = (ruta, opciones) => fetch(DATOS + ruta, opciones);
+async function servirDato(request, url) {
+  const h = new Headers(), si = request.headers.get("if-none-match");
+  if (si) h.set("if-none-match", si);
+  const origen = await leeDato(url.pathname + url.search, { method: request.method, headers: h });
+  const res = new Response(origen.body, origen);
+  res.headers.delete("x-robots-tag");
+  return res;
+}
 const PAGINAS = {
   "/": ["Price comparison, deals and discount codes | UnBuenPrecio", "Deals from affiliate shops with real previous prices, plus current discount codes: sneakers, perfumes, jewellery, electronics and home."],
   "/cupones": ["Discount codes and coupons | UnBuenPrecio", "Current discount codes and offers from the shops we work with, with their expiry date. Expired ones hide themselves."],
@@ -123,7 +134,7 @@ async function guia(context, url, ruta, ingles) {
   const lista = (titulo, L) => L.length ? `<h3>${titulo}</h3><div class="chips">${L.map(enlace).join("")}</div>` : "";
   let cats = [], subs = [];
   if (ruta.startsWith("/ofertas-")) {
-    const r = await context.env.ASSETS.fetch(new Request(new URL("/datos/resumen.json", url)));
+    const r = await leeDato("/datos/resumen.json");
     if (r.ok) cats = (await r.json().catch(() => ({ cats: [] }))).cats;
     const c = cats.find((c) => c.id === ruta.slice(9));
     if (c) subs = c.sub.filter((s) => s.n).map((s) => [ingles ? s.en : s.es, ruta + "?sub=" + s.id]);
@@ -184,7 +195,7 @@ const llano = (t) => " " + String(t || "").normalize("NFD").replace(/[\u0300-\u0
 const textoAlt = (n, b) => b && !llano(n).includes(llano(b)) ? n + " - " + b : n;
 // Sitemap de imágenes: las fichas con mayor diferencia entre tiendas, sacadas de los datos del día.
 async function sitemapImagenes(context, url) {
-  const r = await context.env.ASSETS.fetch(new Request(new URL("/datos/comparar-top.json", url)));
+  const r = await leeDato("/datos/comparar-top.json");
   const items = r.ok ? (await r.json().catch(() => ({ items: [] }))).items : [];
   const xml = items.filter((x) => x.i && x.id && /^m\d+$/.test(x.r || "")).map((x) => {
     const nombre = llano(x.n).trim().replace(/ /g, "-").slice(0, 70).replace(/-$/, "") || "producto";
@@ -211,12 +222,12 @@ async function ficha(context, url, ruta, ingles) {
     const k = +partes[3].slice(1);
     for (const j of [k, k - 1, k + 1]) {
       if (j < 0) continue;
-      const m = await context.env.ASSETS.fetch(new Request(new URL("/datos/m-" + partes[2] + "-" + j + ".json", url)));
+      const m = await leeDato("/datos/m-" + partes[2] + "-" + j + ".json");
       const a = m.ok && (await m.json().catch(() => ({ items: [] }))).items.find((x) => x[6] === h);
       if (a) {
         dato = a; trozo = "m" + j; it = { n: a[0] };
         // el precio más alto sale de la ficha: todas las tiendas y variantes
-        const f = await context.env.ASSETS.fetch(new Request(new URL("/datos/f-" + partes[2] + "-" + j + ".json", url)));
+        const f = await leeDato("/datos/f-" + partes[2] + "-" + j + ".json");
         const ficha = f.ok && (await f.json().catch(() => ({ items: {} }))).items[h];
         if (ficha) alto = Math.max(...ficha.v.flatMap((v) => v[2].map((o) => o[1])));
         break;
@@ -316,7 +327,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011338"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011434"></script></body></html>';
 }
 
 async function atender(context) {
@@ -328,6 +339,7 @@ async function atender(context) {
     return Response.redirect(url.toString(), 301);
   }
   const p = url.pathname;
+  if (p.startsWith("/datos/")) return servirDato(context.request, url);
   if (p === "/en") return Response.redirect(new URL("/en/" + url.search, url).toString(), 301);
   if (p.startsWith("/en/")) {
     const ruta = p.slice(3).replace(/\.html$/, "").replace(/^\/index$/, "/");
