@@ -81,6 +81,11 @@ a.nom:hover{color:var(--violeta)}
 .pre s{font:400 .85rem system-ui;color:var(--gris)}
 .pre small{font:500 .75rem system-ui;color:var(--gris)}
 .dic{color:var(--verde);font-size:.8rem;font-weight:600;min-height:1.4em}
+.ev{display:flex;align-items:center;gap:6px;min-height:2.5em;margin-top:6px;padding-top:6px;border-top:1px solid var(--linea);font-size:.73rem;line-height:1.25;color:var(--gris)}
+.ev svg{flex:none;overflow:visible}.ev path{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}.ev circle{fill:currentColor}
+.ev.baja{color:#0a7a43}.ev.sube{color:#b3261e}
+@media(max-width:520px){.ev svg{width:31px;height:12px}.ev{gap:5px}}
+.cmpf .cn{min-width:0}.cmpf .ev{border:0;margin-top:2px;padding-top:0;min-height:0}
 .pd .boton{margin-top:8px;padding:9px 10px;font-size:.88rem;width:100%}
 .cpn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:6px;border:1px dashed #d69200;background:#fff8e8;border-radius:8px;padding:5px 8px;font-size:.76rem;font-weight:600;color:#7a5200}
 .cpn code{background:#fff;border-radius:5px;padding:1px 5px;font-size:.74rem}
@@ -233,7 +238,7 @@ span.cpn{justify-content:flex-start}
  .ficha .foto{max-height:380px;margin:0 auto;width:100%}
  .cmpf{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr)}
  .cmpf img{width:56px;height:56px;grid-row:span 2}
- .cmpf .nom{grid-column:span 2}
+ .cmpf .cn{grid-column:span 2}
  .cmpf .dif{display:none}
  .tds{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pie .cols{grid-template-columns:1fr 1fr}

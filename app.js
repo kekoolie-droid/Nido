@@ -56,8 +56,8 @@ const trozo = u => CACHE.get(u) || CACHE.set(u, json(u).then(d => { if (!d) CACH
 // Productos que venden varias tiendas: van en datos/m-* como listas cortas [nombre, marca, foto, precio, antes, tiendas, EAN, enlace, diferencia, tienda más barata].
 const enlace = c => { if (c.startsWith("http")) return c; const [m, i] = c.split("."); return "https://www.awin1.com/pclick.php?p=" + i + "&a=3203207&m=" + m };
 function deModelo(a, d, cs, ref) {
-  const [n, b, i, p, o, tis, id, cod, dif, tm] = a;
-  return { n, b, i, l: enlace(cod), p: p / 100, o: o ? o / 100 : undefined, t: d.t[tm], ts: tis.map(j => d.t[j]), k: tis.length, id, dif: dif[0] / 100, cat: d.cat, c: cs, r: ref };
+  const [n, b, i, p, o, tis, id, cod, dif, tm, ev] = a;
+  return { n, b, i, l: enlace(cod), p: p / 100, o: o ? o / 100 : undefined, t: d.t[tm], ts: tis.map(j => d.t[j]), k: tis.length, id, dif: dif[0] / 100, cat: d.cat, c: cs, r: ref, ev };
 }
 const ident = y => Array.isArray(y) ? y[6] : huella(y.l);
 // Un artículo tal como viene en los catálogos → con tienda, marca, categoría y dónde está.
@@ -71,8 +71,8 @@ function prepara(x, d, cs, ref) {
 
 /* Piezas comunes */
 const serie = l => { const s = PRE && PRE.p[huella(l)]; return s ? s.map((p, i) => [i, p, PRE.dias[i]]).filter(v => v[1] != null) : [] };
-function dicho(x) {
-  const s = serie(x.l);
+function dicho(x, sinHistorial) {
+  const s = sinHistorial ? [] : serie(x.l);
   if (s.length > 1) {
     const hoy = s[s.length - 1][1], ayer = s[s.length - 2][1], ps = s.map(v => v[1]);
     if (hoy < ayer - .005) return T("↘ Ha bajado ", "↘ Down ") + eur(ayer - hoy);
@@ -80,6 +80,36 @@ function dicho(x) {
   }
   if (x.k > 1 && x.dif >= .5) return T("Hasta " + eur(x.dif) + " menos según la tienda", "Up to " + eur(x.dif) + " less depending on the shop");
   return x.o ? T("Ahorras ", "You save ") + eur(x.o - x.p) : "";
+}
+// Días en que hemos visto el precio, como [número de día, precio, fecha]. «ev» lo pone la actualización diaria en cada producto.
+const diaDe = n => new Date(Date.UTC(2026, 11, 1) + n * 864e5).toISOString().slice(0, 10);
+function visto(x, hoy) {
+  const e = x.ev;
+  if (e === undefined) { const s = serie(x.l); return s.length > 1 ? s : PRE && PRE.p[huella(x.l)] ? [] : null }
+  if (!e) return [];
+  const s = typeof e === "number" ? [[e, +x.p]] : e.filter((v, i) => !(i % 2)).map((d, i) => [d, e[2 * i + 1] / 100]);
+  const out = s.map(([d, p]) => [d - s[0][0], p, diaDe(d)]);
+  const n = hoy ? Math.round((new Date(hoy) - new Date(out[0][2])) / 864e5) : 0;
+  if (n > out[out.length - 1][0]) out.push([n, out[out.length - 1][1], hoy]);
+  return out;
+}
+// La evolución en pequeño de una tarjeta: dibujo y cifra. Sin historial no se dibuja ninguna línea.
+function evolucion(x) {
+  const s = visto(x);
+  if (!s) return null;
+  const e = el("span", "ev");
+  if (!s.length) { e.textContent = T("Sin historial todavía", "No price history yet"); return e }
+  const antes = s[0][1], hoy = x.ev === undefined ? s[s.length - 1][1] : +x.p, ps = [...s.map(v => v[1]), hoy], mn = Math.min(...ps), mx = Math.max(...ps), dif = hoy - antes;
+  const desde = s[0][2].slice(8, 10) + "/" + s[0][2].slice(5, 7), n = s[s.length - 1][0] + 1, Y = p => mx - mn < .005 ? 10 : 3 + 12 * (mx - p) / (mx - mn);
+  let t = "M1 " + Y(antes);
+  s.slice(1).forEach(([d, p]) => t += "H" + (1 + 40 * d / n) + "V" + Y(p));
+  t += "H41V" + Y(hoy) + "H43";
+  if (dif < -.005) e.classList.add("baja"); else if (dif > .005) e.classList.add("sube");
+  e.innerHTML = '<svg width="46" height="18" viewBox="0 0 46 18" aria-hidden="true"><path d="' + t + '"/><circle cx="43" cy="' + Y(hoy) + '" r="2.5"/></svg>';
+  e.append(el("span", "", dif < -.005 ? T("Ha bajado " + eur(-dif) + " desde el " + desde, "Down " + eur(-dif) + " since " + desde)
+    : dif > .005 ? T("Ha subido " + eur(dif) + " desde el " + desde, "Up " + eur(dif) + " since " + desde)
+    : mx - mn >= .005 ? T("Igual que el " + desde, "Same as on " + desde) : T("Mismo precio desde el " + desde, "Same price since " + desde)).replace(" €", "\u00a0€").replace(" el ", " el\u00a0"));
+  return e;
 }
 // Historial de una ficha comparada: el precio más bajo de cada día que la hemos visto.
 const serieFicha = h => h.map(([dia, p]) => [Math.round((new Date(dia) - new Date(h[0][0])) / 864e5), p, dia]);
@@ -171,7 +201,8 @@ function tarjeta(x) {
   const im = link("im", url); im.append(foto(x, a)); im.tabIndex = -1; im.setAttribute("aria-hidden", "true");
   a.append(im);
   if (pc(x) > 0) a.append(el("em", "dto", "−" + pc(x) + "%"));
-  a.append(corazon(x), tienda(x), link("nom", url, x.n), precio(x), el("span", "dic", dicho(x) + (x.c === "neumaticos" ? T(" + ecotasa", " + eco fee") : "")));
+  a.append(corazon(x), tienda(x), link("nom", url, x.n), precio(x), el("span", "dic", dicho(x, true) + (x.c === "neumaticos" ? T(" + ecotasa", " + eco fee") : "")));
+  const ev = evolucion(x); if (ev) a.append(ev);
   if (x.k > 1) { a.classList.add("varias"); a.append(link("boton", url, T("Comparar " + x.k + " tiendas", "Compare " + x.k + " shops"))); return a }
   const cp = etiqueta(x); if (cp) a.append(cp);
   a.append(it ? link("boton", url, T("Comparar " + it.o.length + " tiendas", "Compare " + it.o.length + " shops")) : afil("boton", x.l, T("Ver en la tienda", "Go to shop")));
@@ -373,7 +404,8 @@ const indiceVarias = una(() => json("/datos/m-lista.json"));
 function filaDif(x) {
   const d = el("div", "cmpf"), url = direccion(x), im = el("img"); im.loading = "lazy"; im.width = im.height = 64; im.src = x.i; im.alt = alt(x); im.onerror = () => d.remove();
   const celda = (p, t) => { const s = el("span"); s.append(el("small", "", t), el("b", "", eur(p))); return s };
-  d.append(im, link("nom", url, x.n), celda(x.pa, T("En ", "At ") + x.a), celda(x.pz, T("Frente a ", "Versus ") + x.z), link("dif", url, eur(x.pz - x.pa) + T(" menos", " less")));
+  const nom = el("div", "cn"), ev = evolucion(x); nom.append(link("nom", url, x.n)); if (ev) nom.append(ev);
+  d.append(im, nom, celda(x.pa, T("En ", "At ") + x.a), celda(x.pz, T("Frente a ", "Versus ") + x.z), link("dif", url, eur(x.pz - x.pa) + T(" menos", " less")));
   return d;
 }
 function porTurnos(L, clave) { const m = new Map; L.forEach(x => { const k = clave(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x) }); const q = [...m.values()], out = []; for (let i = 0; out.length < L.length; i++) q.forEach(a => { if (a[i]) out.push(a[i]) }); return out }
@@ -602,7 +634,7 @@ async function vFicha() {
   const im = foto(x); im.loading = "eager"; im.fetchPriority = "high"; im.width = im.height = 600; im.src = x.i.replace("w=200&h=200", "w=600&h=600"); izq.append(im);
   if (pc(x) > 0) izq.append(el("em", "dto", "−" + pc(x) + "%"));
   izq.append(corazon(x));
-  der.append(tienda(x), el("h1", "", x.n), el("p", "nota", T("Marca: ", "Brand: ") + x.b), precio(x), el("span", "dic", dicho(x)));
+  der.append(tienda(x), el("h1", "", x.n), el("p", "nota", T("Marca: ", "Brand: ") + x.b), precio(x), el("span", "dic", dicho(x, true)));
   if (det) der.append(el("p", "resumen", T("En " + x.k + " tiendas" + (det.v.length > 1 ? " y " + det.v.length + " tallas o versiones" : ""), "In " + x.k + " shops" + (det.v.length > 1 ? " and " + det.v.length + " sizes or versions" : ""))));
   der.append(afil("boton", x.l, T("Ver en " + x.t, "Go to " + x.t)));
   const cp = ficha_cupon(x); if (cp) der.append(cp);
@@ -613,7 +645,7 @@ async function vFicha() {
     it.o.forEach(o => { const li = el("li"), n = el("span", "", o.t), p = el("b", "", eur(o.p)); if (o.a) p.append(el("s", "", eur(o.a))); if (o.e) n.append(el("small", "", "+ " + eur(o.e) + T(" de envío", " shipping"))); li.append(n, p, afil("boton s", o.l, T("Ver", "View"))); ul.append(li) });
     der.append(el("h2", "", T("Dónde comprarlo", "Where to buy it")), ul, el("p", "nota", T("Mismo código EAN. Precios del " + fecha(CMP.fecha) + ", sin gastos de envío salvo donde se indica.", "Same EAN code. Prices as of " + fecha(CMP.fecha) + ", shipping not included unless shown.")));
   }
-  der.append(el("h2", "", T("Evolución del precio", "Price history")), grafica(x.l, det && det.h ? serieFicha(det.h) : null, { p: x.p, f: R && R.fecha }));
+  der.append(el("h2", "", T("Evolución del precio", "Price history")), grafica(x.l, det && det.h ? serieFicha(det.h) : x.ev ? visto(x, R && R.fecha) : null, { p: +x.p, f: R && R.fecha }));
   if (det && (det.d || det.s)) {
     der.append(el("h2", "", T("Descripción", "Description")));
     if (det.s) der.append(el("p", "", det.s));
@@ -662,9 +694,14 @@ async function vGuardados() {
   titula(null, T("Se guardan solo en este navegador.", "Saved only in this browser."), [[T("Guardados y alertas", "Saved and alerts")]]);
   $v.append(cargando()); await extras(); $v.textContent = "";
   const L = guardados().map(v => ({ ...v, c: v.c || slug(v.cat || "Otros"), r: v.r || "x" }));
-  const hoy = await Promise.all(L.map(async v => { if (!v.id || !/^m/.test(v.r)) return null; const d = await trozo(archivo(v.c, v.r)), a = d.items.find(a => a[6] === v.id); return a ? a[3] / 100 : null }));
+  const hoy = await Promise.all(L.map(async v => { if (v.r === "x") return null; const d = await trozo(archivo(v.c, v.r)), a = d.items.find(a => ident(a) === (v.id || huella(v.l))); return a ? prepara(a, d, /^m?\d+$/.test(v.r) ? v.c : "", v.r) : null }));
   const g = L.length ? rejilla(L) : null;
-  if (g) hoy.forEach((p, i) => { if (p == null || Math.abs(p - L[i].p) < .005) return; const t = g.children[i].querySelector(".dic"); t.textContent = (p < L[i].p ? T("↘ Ha bajado a ", "↘ Now down to ") : T("Ahora ", "Now ")) + eur(p) + T(" desde que lo guardaste", " since you saved it") });
+  if (g) L.forEach((v, i) => {
+    const c = g.children[i], y = hoy[i], p = y ? +y.p : null, ev = evolucion(y || { l: v.l }), viejo = c.querySelector(".ev");
+    if (viejo) viejo.remove();
+    if (ev) c.querySelector(".dic").after(ev);
+    if (p != null && Math.abs(p - v.p) >= .005) c.querySelector(".dic").textContent = (p < v.p ? T("↘ Ha bajado a ", "↘ Now down to ") : T("Ahora ", "Now ")) + eur(p) + T(" desde que lo guardaste", " since you saved it");
+  });
   $v.append(g ? g : vacio(T("Todavía no has guardado nada. Pulsa el corazón de un producto para tenerlo aquí.", "Nothing saved yet. Tap the heart on a product to keep it here."), link("boton", U("/ofertas"), T("Ver ofertas", "See deals"))));
   if (L.length) $v.append(el("p", "nota", T("Precio del día en que lo guardaste; ábrelo para ver el de hoy.", "Price on the day you saved it; open it to see today's.")));
   await montaAlertas();
