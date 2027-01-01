@@ -20,7 +20,7 @@ html::-webkit-scrollbar-thumb{background:#2b1458;border-radius:99px;border:3px s
 html::-webkit-scrollbar-thumb:hover{background:#4a2a8a}
 @supports not selector(::-webkit-scrollbar){html{scrollbar-color:#2b1458 #e6e3ee}}
 </style>
-<link rel="stylesheet" href="/cab.css?v=202701012026"></head><body>
+<link rel="stylesheet" href="/cab.css?v=202701012031"></head><body>
 <header class="top"><div class="w f1"><a class="logo" href="/"><img src="/logo.svg" width="30" height="30" alt=""><span>UnBuenPrecio</span></a><form class="bq" role="search" action="/" method="get"><input type="search" name="q" placeholder="Producto, marca o tienda" data-en="Product, brand or shop" aria-label="Buscar productos" maxlength="80" autocomplete="off" enterkeyhint="search"><button type="submit" data-en="Search">Buscar</button></form><div class="acc"><a id="mg" href="/guardados">♡ <span data-en="Saved">Guardados</span> <b hidden></b></a></div></div><nav class="w" aria-label="Principal"><a href="/categorias" data-en="Categories">Categorías</a><a href="/ofertas" data-en="Deals">Ofertas</a><a href="/comparar" data-en="Compare">Comparador</a><a href="/tiendas" data-en="Shops">Tiendas</a><a href="/cupones" data-en="Coupons">Cupones</a></nav></header>
 <main><h1>Códigos y descuentos por tienda</h1>
 <p class="in">Promociones y códigos de tiendas con las que colaboramos. Mostramos solo los vigentes y su fecha de caducidad; si una expira, desaparece sola. Revisa siempre las condiciones en la tienda.</p>
@@ -126,4 +126,4 @@ function t(tag,cl,tx){var e=document.createElement(tag);e.className=cl;e.textCon
 t("b","",s.querySelector("h2").textContent.split(" · ")[0]);if(co)t("span","co",pl(co,"código","códigos"));if(pr)t("span","pr",pl(pr,"promo","promos"));
 if(d<=5)t("span","di",d<=0?"Acaba hoy":pl(d,"día","días"));det.appendChild(sm);ks.forEach(function(k){det.appendChild(k)});
 if(s.dataset.sobre&&co&&document.documentElement.lang!=="en"){var n=s.dataset.nombre,a=document.createElement("a");a.className="pag";a.href="/codigo-descuento-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");a.textContent="Página del código descuento de "+n;det.appendChild(a)}s.replaceWith(det)})})();
-</script><script src="/cab.js?v=202701012026"></script></body></html>
+</script><script src="/cab.js?v=202701012031"></script></body></html>

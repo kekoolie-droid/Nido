@@ -610,13 +610,16 @@ function parecida(w, indice, extra) {
   return mejor;
 }
 // Más sitios donde buscar, con nuestro enlace de afiliado (sin precios ni fotos suyos).
-function fuera(q, ocio) {
-  const f = el("div", "amz fuera"), b = el("div", "bts");
+// Si no tenemos lo buscado (o solo parecidos), Amazon va arriba y grande; con resultados, discreto (Keko, 01-01-2027).
+function fuera(q, ocio, grande) {
+  const f = el("div", "amz fuera" + (grande ? " grande" : "")), b = el("div", "bts");
   const otra = (url, txt) => { const a = afil("boton s", url, txt); a.rel = "sponsored nofollow noopener"; return a };
-  b.append(amazon(q, "", T("Buscar «" + q + "» en Amazon", "Search “" + q + "” on Amazon")),
-    otra("https://sgkaa.com/g/7xeenx9ms2ec19638a18903dd028f6/?ulp=" + encodeURIComponent("https://www.miravia.es/search?q=" + encodeURIComponent(q)), T("Buscar en Miravia", "Search on Miravia")));
+  const am = amazon(q, "", T("Buscar «" + q + "» en Amazon", "Search “" + q + "” on Amazon"), grande ? "boton" : "boton s");
+  b.append(otra("https://sgkaa.com/g/7xeenx9ms2ec19638a18903dd028f6/?ulp=" + encodeURIComponent("https://www.miravia.es/search?q=" + encodeURIComponent(q)), T("Buscar en Miravia", "Search on Miravia")));
   if (ocio) b.append(otra("https://www.awin1.com/cread.php?awinmid=17091&awinaffid=3203207&ued=" + encodeURIComponent("https://wakkap.com/search?q=" + encodeURIComponent(q)), T("Buscar en Wakkap", "Search on Wakkap")));
-  f.append(el("b", "", T("Búscalo también en otras tiendas", "Also search other shops")), b);
+  if (!grande) b.prepend(am);
+  f.append(el("b", "", grande ? T("Búscalo en Amazon", "Find it on Amazon") : T("Búscalo también en", "Also search on")), ...(grande ? [am] : []), b,
+    el("small", "", T("Enlaces de afiliado: si compras, ganamos una comisión sin coste para ti.", "Affiliate links: if you buy, we earn a commission at no cost to you.")));
   return f;
 }
 
@@ -683,13 +686,13 @@ async function vBusqueda(q) {
   const ocio = lista.some(x => /ocio-|gaming|libro|comic/i.test(x.c)) || /\b(comic|tebeo|libro|manga|juego|funko|ps[45]|switch|xbox)/.test(llano(q));
   if (corregido) $v.append(el("p", "aviso-b", T("Mostrando resultados de «" + buscado + "».", "Showing results for “" + buscado + "”.")));
   if (!lista.length) {
-    $v.append(el("p", "aviso-b", T("Ahora mismo no tenemos «" + q + "» en nuestras tiendas.", "We don't have “" + q + "” in our shops right now.")), fuera(buscado, ocio));
+    $v.append(el("p", "aviso-b", T("Ahora mismo no tenemos «" + q + "» en nuestras tiendas.", "We don't have “" + q + "” in our shops right now.")), fuera(buscado, ocio, true));
     const top = await json("/datos/top.json");
     if (vigente(top)) $v.append(seccion(T("Mientras tanto, ofertas de hoy", "Meanwhile, today's deals"), rejilla(sorteo(top.dto, 12, new Set)), [T("Ver más ofertas", "More deals"), U("/ofertas")]));
     return;
   }
   if (!entero) $v.append(el("p", "aviso-b", T("No vemos ningún producto que tenga todo lo que pides en «" + q + "». Esto es lo más parecido.", "We can't find a product matching everything in “" + q + "”. These are the closest.")));
-  $v.append(fuera(buscado, ocio));
+  $v.append(fuera(buscado, ocio, !entero));
   const datos = datosLista(lista.slice());
   const exacto = llano(buscado), peso = i => { const x = datos.L[i], n = llano(x.n); return (x.s || 0) * 10 + (n === exacto ? 3 : principal.v.some(v => n.startsWith(" " + v.replace("=", " "))) ? 1 : 0) };
   const L = listado(datos, { peso });
