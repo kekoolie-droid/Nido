@@ -85,23 +85,57 @@ const GUIAS = {
   "/ofertas-gourmet": {h:"Té, café y alimentación", t:["Fíjate en el peso de cada envase y en los gastos de envío."], m:["Tea Shop"], r:["/ofertas-mascotas"]},
   "/ofertas-neumaticos": {h:"Comparar precios de neumáticos por medida y marca", t:["Tu medida está en el flanco del neumático (por ejemplo, 205/55 R16). Búscala y compara el mismo modelo entre tiendas.", "La ecotasa se suma aparte; pregunta también cuánto cuesta el montaje en tu taller."], m:["MICHELIN","Continental","Pirelli","Bridgestone","Goodyear","Dunlop","HANKOOK"], q:["205/55 R16"], r:["/ofertas-movilidad-electrica"]},
 };
-async function guia(context, url, ruta) {
+// Las mismas guías en inglés (título y párrafos) y los nombres de sus enlaces.
+const GUIAS_EN = {
+  "/": ["How to pay less", "Before you buy, compare the price of the same product across shops, check what it has cost over the last few days and see whether there is a valid discount code.", "Shipping can change which shop is cheapest: each product page says so when the shop publishes it."],
+  "/comparar": ["Where is it cheapest?", "Only identical products are compared here: same EAN code and same size or version. That way the price difference is real, not between similar models.", "Not every product is sold in several shops; the categories below do have comparisons."],
+  "/ofertas": ["How to tell if a deal is a deal", "We only show the discount published by the shop and, when we have seen the product at a higher price before, the real drop.", "Compare other shops first and read the coupon's conditions."],
+  "/rebajas-enero": ["When do the {año} January sales start in Spain?", "Each shop in Spain picks its own dates. By tradition they start on 7 January, after Epiphany, and many online shops bring them forward.", "To avoid overpaying, save what you like now: you will see whether it really goes down."],
+  "/ofertas-zapatillas": ["Sneakers by type, brand and model", "The price changes from one size to another. Choose yours on the product page and compare the shops that have it."],
+  "/ofertas-ropa-deportiva": ["Sportswear by garment and brand", "For team kits and training clothes, check the shop's size guide before buying: every brand sizes differently."],
+  "/ofertas-moda-urbana": ["Streetwear by garment and brand", "Filter by maximum price or by discount to see the most reduced branded clothes first."],
+  "/ofertas-running": ["Everything for running", "The sneakers page also has a running and trail filter, with more models."],
+  "/ofertas-joyeria": ["Jewellery by type", "Check the material in the description (silver, steel, gold plating): it explains much of the price difference."],
+  "/ofertas-perfumes": ["Cheap perfumes by brand and type", "Look at the millilitres and whether it is eau de toilette, eau de parfum or a gift set: two prices are only comparable for the same version."],
+  "/ofertas-belleza-y-hogar": ["Beauty by area and brand", "Compare the price with the size of the container: a large format is not always cheaper."],
+  "/ofertas-salud": ["Health by type of product", "Check that test strips match your meter before ordering them."],
+  "/ofertas-movilidad-electrica": ["Electric scooters, bikes and motorbikes", "Before buying, check range, weight and power on the shop's site and your town's traffic rules."],
+  "/ofertas-electronica": ["Electronics by device and brand", "Compare the exact model: two similar references may differ in memory or version."],
+  "/ofertas-gaming": ["Gaming by type of product", "Check compatibility with your console or computer before choosing by price."],
+  "/ofertas-electrodomesticos": ["Appliances by type and brand", "For spare parts, search for your appliance's reference as written on its label."],
+  "/ofertas-muebles-y-hogar": ["Furniture and home by type", "Measure the space and check the shipping cost: for furniture it weighs a lot in the final price."],
+  "/ofertas-juguetes-y-bebe": ["Toys and baby by type", "Check the recommended age and buy early in busy seasons: delivery times get longer."],
+  "/ofertas-mascotas": ["For dogs, cats and other pets", "With pet food, compare the weight of the bag as well as the price."],
+  "/ofertas-gourmet": ["Tea, coffee and food", "Check the weight of each pack and the shipping costs."],
+  "/ofertas-neumaticos": ["Compare tyre prices by size and brand", "Your size is on the side of the tyre (for example, 205/55 R16). Search for it and compare the same model across shops.", "Spain's recycling fee (ecotasa) is added on top; ask your garage what fitting costs too."],
+};
+const ENLACES_EN = {"Comparador de precios":"Price comparison", "Chollos y ofertas de hoy":"Today's deals", "Cupones y códigos descuento":"Coupons and discount codes", "Comparar precios de neumáticos":"Compare tyre prices", "Comparar precios de zapatillas":"Compare sneaker prices", "Comparar precios de perfumes":"Compare perfume prices", "Comparar precios de ropa deportiva":"Compare sportswear prices", "Comparar precios de belleza e higiene":"Compare beauty prices", "Cupones descuento":"Discount coupons", "Categorías":"Categories", "Zapatillas en rebajas":"Sneakers on sale", "Ropa deportiva en rebajas":"Sportswear on sale", "Joyas en rebajas":"Jewellery on sale", "Ropa de calle en rebajas":"Streetwear on sale", "Guardados y alertas":"Saved and alerts", "Zapatillas de running y trail":"Running and trail sneakers", "Ropa deportiva":"Sportswear"};
+// Las búsquedas de compra más habituales: se enlazan desde la portada y desde todas las guías.
+const BUSCADAS = [["/rebajas-enero","Rebajas de enero","January sales"], ["/ofertas-zapatillas","Zapatillas baratas","Cheap sneakers"], ["/ofertas-perfumes","Perfumes baratos","Cheap perfumes"], ["/ofertas-neumaticos","Neumáticos baratos","Cheap tyres"], ["/ofertas-ropa-deportiva","Ropa deportiva barata","Cheap sportswear"]];
+async function guia(context, url, ruta, ingles) {
   const g = GUIAS[ruta];
   if (!g) return "";
   const hoy = new Date(), año = hoy.getUTCFullYear() + (hoy.getUTCMonth() === 11 ? 1 : 0);
-  const enlace = ([t, h]) => `<a href="${h}">${escapa(t)}</a>`;
+  const [h, ...parrafos] = ingles ? GUIAS_EN[ruta] : [g.h, ...g.t];
+  // en inglés los enlaces van a la versión /en/ de cada página
+  const va = (d) => { const i = d.search(/[?#]/), base = i < 0 ? d : d.slice(0, i); return ingles && existe(base) ? en(base) + (i < 0 ? "" : d.slice(i)) : d; };
+  const enlace = ([texto, d]) => `<a href="${va(d)}">${escapa(texto)}</a>`;
   const lista = (titulo, L) => L.length ? `<h3>${titulo}</h3><div class="chips">${L.map(enlace).join("")}</div>` : "";
-  let subs = [];
+  let cats = [], subs = [];
   if (ruta.startsWith("/ofertas-")) {
     const r = await context.env.ASSETS.fetch(new Request(new URL("/datos/resumen.json", url)));
-    const c = r.ok && (await r.json().catch(() => ({ cats: [] }))).cats.find((c) => c.id === ruta.slice(9));
-    if (c) subs = c.sub.filter((s) => s.n).map((s) => [s.es, ruta + "?sub=" + s.id]);
+    if (r.ok) cats = (await r.json().catch(() => ({ cats: [] }))).cats;
+    const c = cats.find((c) => c.id === ruta.slice(9));
+    if (c) subs = c.sub.filter((s) => s.n).map((s) => [ingles ? s.en : s.es, ruta + "?sub=" + s.id]);
   }
-  return `<section class="guia w"><h2>${g.h.replace("{año}", año)}</h2>${g.t.map((p) => `<p>${p}</p>`).join("")}` +
-    lista("Por tipo", subs) +
-    lista("Por marca", (g.m || []).map((m) => [m, ruta + "?marca=" + encodeURIComponent(m)])) +
-    lista("Modelos y medidas", (g.q || []).map((q) => [q, "/?q=" + encodeURIComponent(q)])) +
-    lista("También te puede interesar", g.e || (g.r || []).map((r) => [CATEGORIAS[r].cat, r])) + `</section>`;
+  const categoria = (r) => (ingles && (cats.find((c) => c.id === r.slice(9)) || {}).en) || CATEGORIAS[r].cat;
+  const buscadas = BUSCADAS.filter(([r]) => r !== ruta && (r !== "/rebajas-enero" || temporada())).map(([r, es, uk]) => [ingles ? uk : es, r]);
+  return `<section class="guia w"><h2>${h.replace("{año}", año)}</h2>${parrafos.map((p) => `<p>${p}</p>`).join("")}` +
+    lista(ingles ? "Popular right now" : "Lo más buscado ahora", buscadas) +
+    lista(ingles ? "By type" : "Por tipo", subs) +
+    lista(ingles ? "By brand" : "Por marca", (g.m || []).map((m) => [m, ruta + "?marca=" + encodeURIComponent(m)])) +
+    lista(ingles ? "Models and sizes" : "Modelos y medidas", (g.q || []).map((q) => [q, "/?q=" + encodeURIComponent(q)])) +
+    lista(ingles ? "You may also like" : "También te puede interesar", g.e ? g.e.map(([x, d]) => [(ingles && ENLACES_EN[x]) || x, d]) : (g.r || []).map((r) => [categoria(r), r])) + `</section>`;
 }
 const conGuia = (res, html) => html ? new HTMLRewriter().on("main", { element(e) { e.after(html, { html: true }); } }).transform(res) : res;
 
@@ -141,7 +175,7 @@ async function pagina(context, url, ruta, ingles) {
   const h = new Headers(res.headers);
   h.delete("etag"); h.delete("content-length");
   h.set("content-language", ingles ? "en" : "es");
-  return idioma(conGuia(w.transform(new Response(res.body, { status: 200, headers: h })), ingles ? "" : await guia(context, url, ruta)), ruta, ingles);
+  return idioma(conGuia(w.transform(new Response(res.body, { status: 200, headers: h })), ruta === "/" && url.search ? "" : await guia(context, url, ruta, ingles)), ruta, ingles);
 }
 
 // Imágenes de producto: las de los feeds autorizados, en el tamaño de la ficha.
@@ -282,7 +316,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011058"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011229"></script></body></html>';
 }
 
 async function atender(context) {
@@ -339,7 +373,7 @@ async function atender(context) {
 }
 
 // Medidor de tiempo y clics (contador propio de Keko, sin cookies), añadido a todas las páginas.
-const MEDIDOR = "/* Tiempo en la web y clics, para el contador propio: sin cookies y sin guardar nada en el navegador */\n(function () {\n  var casa = location.hostname.replace(/^www\\./, '');\n  if (!/^(golemplay|unbuenprecio)\\.com$/.test(casa) || navigator.webdriver || !navigator.sendBeacon) return;\n  var seg = 0, ult = Date.now(), ref = '';\n  try { ref = new URL(document.referrer).hostname.replace(/^www\\./, ''); } catch (e) {}\n  function envia(d) { d.p = location.pathname; try { navigator.sendBeacon('https://mis-visitas.kekoolie.workers.dev/m', JSON.stringify(d)); } catch (e) {} }\n  if (ref !== casa) envia({ e: 1 });\n  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'touchmove', 'wheel'].forEach(function (t) {\n    addEventListener(t, function () { ult = Date.now(); }, { capture: true, passive: true });\n  });\n  setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - ult < 60000) seg++; }, 1000);\n  function suelta() { if (seg) { envia({ t: seg }); seg = 0; } }\n  addEventListener('pagehide', suelta);\n  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') suelta(); });\n  addEventListener('click', function (ev) {\n    var a = ev.target.closest && ev.target.closest('a[href], .chips button, .cu-a button');\n    if (!a) return;\n    var img = a.querySelector('img'), caja = a.closest('article'), titulo = caja && caja.querySelector('h2, h3');\n    var que = (a.getAttribute('aria-label') || a.innerText || (img && img.alt) || '').replace(/\\s+/g, ' ').trim(), donde = 'filtro';\n    if (a.href) {\n      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }\n      if (!/^https?:$/.test(u.protocol)) return;\n      var sitio = u.hostname.replace(/^www\\./, '');\n      donde = sitio === casa ? u.pathname : sitio;\n    }\n    if (a._x) { que = a._x.n; donde = a._x.tienda; }\n    else if (titulo) que = titulo.innerText.trim() + ': ' + que;\n    envia({ c: que.slice(0, 70) || '(sin texto)', d: donde });\n  }, true);\n})();\n";
+const MEDIDOR = "/* Tiempo en la web y clics, para el contador propio: sin cookies y sin guardar nada en el navegador */\n(function () {\n  var casa = location.hostname.replace(/^www\\./, '');\n  if (!/^(golemplay|unbuenprecio)\\.com$/.test(casa) || navigator.webdriver || !navigator.sendBeacon) return;\n  var seg = 0, ult = Date.now(), ref = '';\n  try { ref = new URL(document.referrer).hostname.replace(/^www\\./, ''); } catch (e) {}\n  function envia(d) { d.p = location.pathname; try { navigator.sendBeacon('https://mis-visitas.kekoolie.workers.dev/m', JSON.stringify(d)); } catch (e) {} }\n  if (ref !== casa) {\n    envia({ e: 1 });\n    var q = new URLSearchParams(location.search), de = q.get('utm_source');\n    if (de) envia({ c: ('Llegada ' + de + ' ' + (q.get('utm_campaign') || '')).trim().slice(0, 70), d: location.pathname });\n  }\n  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart', 'touchmove', 'wheel'].forEach(function (t) {\n    addEventListener(t, function () { ult = Date.now(); }, { capture: true, passive: true });\n  });\n  setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - ult < 60000) seg++; }, 1000);\n  function suelta() { if (seg) { envia({ t: seg }); seg = 0; } }\n  addEventListener('pagehide', suelta);\n  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') suelta(); });\n  addEventListener('click', function (ev) {\n    var a = ev.target.closest && ev.target.closest('a[href], .chips button, .cu-a button');\n    if (!a) return;\n    var img = a.querySelector('img'), caja = a.closest('article'), titulo = caja && caja.querySelector('h2, h3');\n    var que = (a.getAttribute('aria-label') || a.innerText || (img && img.alt) || '').replace(/\\s+/g, ' ').trim(), donde = 'filtro';\n    if (a.href) {\n      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }\n      if (!/^https?:$/.test(u.protocol)) return;\n      var sitio = u.hostname.replace(/^www\\./, '');\n      donde = sitio === casa ? u.pathname : sitio;\n    }\n    if (a._x) { que = a._x.n; donde = a._x.tienda; }\n    else if (titulo) que = titulo.innerText.trim() + ': ' + que;\n    envia({ c: que.slice(0, 70) || '(sin texto)', d: donde });\n  }, true);\n})();\n";
 // Visitas de Keko fuera de los contadores: /?nocontar marca el navegador y /?contar lo desmarca.
 const AVISO = (texto) => `<div role="status" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:auto;background:#1d2939;color:#fff;border-radius:14px;padding:14px 18px;font:600 15px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px #0005" onclick="this.remove()">${texto}</div>`;
 const COOKIE = (v, t) => `nocontar=${v}; Path=/; Max-Age=${t}; Secure; SameSite=Lax; HttpOnly`;
