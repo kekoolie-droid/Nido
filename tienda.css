@@ -68,7 +68,8 @@ button{cursor:pointer}
 .rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(214px,1fr));gap:14px}
 .pd{position:relative;display:flex;flex-direction:column;border:1px solid var(--linea);border-radius:var(--r);padding:10px;background:#fff;min-width:0}
 .pd:hover{border-color:#b9a6e6}
-.pd .im{display:block;aspect-ratio:1;margin-bottom:8px}
+.pd .im{display:block;position:relative;aspect-ratio:1;margin-bottom:8px}
+.vc{position:absolute;left:6px;bottom:6px;z-index:1;background:#161033;color:#fff;font-size:.74rem;font-weight:700;line-height:1;padding:5px 8px;border-radius:6px}
 .pd .im img{width:100%;height:100%;object-fit:contain}
 .dto{position:absolute;left:0;top:12px;background:var(--rosa);color:#fff;font:800 .85rem var(--titular);padding:3px 10px 3px 8px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);padding-right:16px;font-style:normal}
 .fav{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--linea);background:#fff;font-size:1.05rem;color:var(--rosa);line-height:1}

@@ -200,10 +200,19 @@ function foto(x, caja) {
   im.onerror = () => { if (v++ < 1) setTimeout(() => { im.removeAttribute("src"); im.src = x.i }, 3000); else if (caja && navigator.onLine) caja.remove() };
   im.src = ancho(x.i, 400); return im;
 }
+// Wakkap usa la misma carátula para todas las consolas: si la foto es de otra, se avisa de cuál es la versión.
+const CONSOLA = [[/ps5|playstation.?5/i, "PS5"], [/ps4|playstation.?4/i, "PS4"], [/switch|\bnsw\b|\bns2\b/i, "Switch"], [/xbox|xb1|xsx/i, "Xbox"]];
+const consolas = s => CONSOLA.filter(([r]) => r.test(s)).map(c => c[1]);
+function cruzada(x) {
+  let f = x.i || ""; try { f = decodeURIComponent(decodeURIComponent(f)) } catch (e) {}
+  const de = consolas(x.n), foto = consolas(f.split("url=").pop().split("&")[0].split("/").pop());
+  return de.length && foto.length && !de.some(c => foto.includes(c)) ? de.join(" / ") : "";
+}
+const version = (x, caja) => { const v = cruzada(x); if (v) caja.append(el("span", "vc", T("Versión " + v, v + " version"))) };
 function tarjeta(x) {
   const a = el("article", "pd"), it = POR.get(x.l), url = direccion(x);
   const im = link("im", url); im.append(foto(x, a)); im.tabIndex = -1; im.setAttribute("aria-hidden", "true");
-  a.append(im);
+  version(x, im); a.append(im);
   if (pc(x) > 0) a.append(el("em", "dto", "−" + pc(x) + "%"));
   a.append(corazon(x), tienda(x), link("nom", url, x.n), precio(x), el("span", "dic", dicho(x, true) + (x.c === "neumaticos" ? T(" + ecotasa", " + eco fee") : "")));
   const ev = evolucion(x); if (ev) a.append(ev);
@@ -266,7 +275,7 @@ function listado(datos, opciones) {
       if (okM && okT) { todoSub++; let s = datos.s[i], k = 0; while (s) { if (s & 1) cs.set(k, (cs.get(k) || 0) + 1); s >>= 1; k++ } }
       if (okS && okM && okT) res.push(i);
     }
-    const orden = { tiendas: (a, c) => datos.k[c] - datos.k[a] || dto(c) - dto(a), rel: (a, c) => O.peso(c) - O.peso(a) || datos.k[c] - datos.k[a] || dto(c) - dto(a), dto: (a, c) => dto(c) - dto(a), pre: (a, c) => datos.p[a] - datos.p[c], caro: (a, c) => datos.p[c] - datos.p[a], ahorro: (a, c) => (datos.o[c] ? datos.o[c] - datos.p[c] : 0) - (datos.o[a] ? datos.o[a] - datos.p[a] : 0) };
+    const orden = { tiendas: (a, c) => datos.k[c] - datos.k[a] || dto(c) - dto(a), rel: (a, c) => O.peso(c) - O.peso(a) || datos.k[c] - datos.k[a] || dto(c) - dto(a), dto: (a, c) => (datos.z ? datos.z[a] - datos.z[c] : 0) || dto(c) - dto(a), pre: (a, c) => datos.p[a] - datos.p[c], caro: (a, c) => datos.p[c] - datos.p[a], ahorro: (a, c) => (datos.o[c] ? datos.o[c] - datos.p[c] : 0) - (datos.o[a] ? datos.o[a] - datos.p[a] : 0) };
     res.sort(orden[st.orden] || orden.dto);
     return { cm, ct, cs, todoSub };
   }
@@ -360,7 +369,7 @@ async function datosCategoria(cs) {
   const donde = [];
   d.f.forEach(([ref, P]) => { if (typeof P === "number") for (let k = 0; k < P; k++) donde.push([ref, k]); else P.forEach(k => donde.push([ref, k])) });
   return {
-    sub: d.sub, n: d.p.length, p: d.p, o: d.o, m: d.mi, t: d.ti, s: d.s, k: d.k || [], marcas: d.m, tiendas: d.t, fecha: d.fecha,
+    sub: d.sub, z: d.z, n: d.p.length, p: d.p, o: d.o, m: d.mi, t: d.ti, s: d.s, k: d.k || [], marcas: d.m, tiendas: d.t, fecha: d.fecha,
     // Las ofertas y el catálogo principal se refrescan cada día: se comprueba por huella que la posición siga siendo ese artículo.
     carga: ids => Promise.all(ids.map(async i => { const [ref, k] = donde[i], a = await trozo(archivo(cs, ref)), h = d.v && d.v[i]; let x = a.items[k]; if (h && (!x || ident(x) !== h)) x = a.items.find(y => ident(y) === h); return x && prepara(x, a, cs, ref) })).then(L => L.filter(Boolean))
   };
@@ -457,6 +466,21 @@ function ocio() {
   return d;
 }
 
+// La portada cambia en cada visita (Keko, 01-01-2027): se abre al azar una de las bolsas del día y se sortea dentro.
+const BOLSAS = 12;
+async function bolsaPortada() {
+  const B = await json("/datos/portada-" + (1 + Math.floor(Math.random() * BOLSAS)) + ".json");
+  if (B) return B;
+  const [t, C] = await Promise.all([json("/datos/top.json"), comparados()]);
+  return t && { fecha: t.fecha, dto: t.dto, dest: C ? C.destacados : [], dif: C ? C.items : [] };
+}
+const mezcla = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]] } return L };
+// n al azar, turnando categorías y tiendas, sin repetir lo ya puesto en otro bloque
+function sorteo(L, n, ya) {
+  const libre = mezcla(L.filter(x => x.i && !ya.has(x.l) && !ya.has(x.n) && !cruzada(x)));
+  const out = porTurnos(porTurnos(libre, x => x.t), x => x.c).slice(0, n); out.forEach(x => ya.add(x.l).add(x.n)); return out;
+}
+
 async function vPortada() {
   document.body.classList.add("portada");
   $h.textContent = T("Busca un producto y mira dónde cuesta menos", "Find a product and see where it costs less");
@@ -469,7 +493,8 @@ async function vPortada() {
   const ap = document.getElementById("app"), am = document.getElementById("appm");
   if (ap && am) { pop.append(ap.parentNode); $h.parentNode.append(am) }
   $v.append(cargando());
-  const [R, top, C] = await Promise.all([resumen(), json("/datos/top.json"), comparados(), extras()]);
+  const [R, B] = await Promise.all([resumen(), bolsaPortada(), extras()]);
+  const ya = new Set;
   if (!R) { $v.textContent = ""; $v.append(vacio(T("Ahora mismo no podemos cargar las ofertas. Vuelve en unos minutos.", "We can't load the deals right now. Try again in a few minutes."))); return }
   const nt = Object.keys(R.tiendas).length;
   $s.textContent = ""; $s.className = "datos"; $s.hidden = false;
@@ -481,15 +506,16 @@ async function vPortada() {
   const tira = el("nav", "tira"); tira.setAttribute("aria-label", T("Categorías", "Categories"));
   R.cats.filter(c => c.id !== "otros").forEach(c => { const a = link("", U("/ofertas-" + c.id)); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[c.id] || ICO.otros) + '"/></svg>'; a.append(el("span", "", nombreCat(c))); tira.append(a) });
   $v.append(tira); carrusel(tira);
-  if (C) {
-    $v.append(seccion(T("Comparados en más tiendas", "Compared across most shops"), rejilla(C.destacados.slice(0, 10)), [T("Abrir el comparador", "Open price comparison"), U("/comparar")]));
-    const l = el("div", "cmpl"); porTurnos(C.items, x => x.c).slice(0, 6).forEach(x => l.append(filaDif(x)));
+  const hay = vigente(B);
+  if (hay && B.dest.length) $v.append(seccion(T("Comparados en más tiendas", "Compared across most shops"), rejilla(sorteo(B.dest, 10, ya)), [T("Abrir el comparador", "Open price comparison"), U("/comparar")]));
+  if (hay && B.dif.length) {
+    const l = el("div", "cmpl"); sorteo(B.dif, 6, ya).forEach(x => l.append(filaDif(x)));
     const s = seccion(T("Cuánto ahorras al comparar", "What you save by comparing"), l, [T("Ver más diferencias", "More price gaps"), U("/comparar")]);
     s.append(el("p", "nota", T("Mismo código EAN en las dos tiendas. Sin gastos de envío.", "Same EAN code in both shops. Shipping not included."))); $v.append(s);
   }
   const bajan = PRE && PRE.b ? PRE.b.map(x => ({ ...x, t: x.t || x.b, c: slug(x.cat || "Otros"), r: "x" })) : [];
-  if (bajan.length >= 5) $v.append(seccion(T("Han bajado de precio", "Price drops"), rejilla(porTurnos(bajan, x => x.c).slice(0, 10)), [T("Ver todas las bajadas", "All price drops"), U("/ofertas") + "?ver=bajadas"]));
-  if (vigente(top)) $v.append(seccion(T("Mayores descuentos de hoy", "Today's biggest discounts"), rejilla(top.dto.slice(0, 10)), [T("Ver más ofertas", "More deals"), U("/ofertas")]));
+  if (bajan.length >= 5) $v.append(seccion(T("Han bajado de precio", "Price drops"), rejilla(sorteo(bajan, 10, ya)), [T("Ver todas las bajadas", "All price drops"), U("/ofertas") + "?ver=bajadas"]));
+  if (hay && B.dto.length) $v.append(seccion(T("Mayores descuentos de hoy", "Today's biggest discounts"), rejilla(sorteo(B.dto, 10, ya)), [T("Ver más ofertas", "More deals"), U("/ofertas")]));
   const cat = seccion(T("Todas las categorías", "All categories"), null, [T("Ver el directorio completo", "Full directory"), U("/categorias")]); await directorio(cat, R, 4); $v.append(cat, ocio());
   if (CUP.size) $v.append(seccion(T("Cupones activos", "Active coupons"), cupones(4), [T("Todos los cupones", "All coupons"), U("/cupones")]));
   $v.append(seccion(T("Tiendas", "Shops"), tdsTiendas(Object.entries(R.tiendas).slice(0, 12)), [T("Todas las tiendas", "All shops"), U("/tiendas")]));
@@ -659,7 +685,7 @@ async function vFicha() {
   $h.parentNode.hidden = false; $h.hidden = true;
   document.title = x.n + T(": precio", ": price") + " | UnBuenPrecio";
   const f = el("article", "ficha"), izq = el("div", "foto"), der = el("div");
-  const im = foto(x); im.loading = "eager"; im.fetchPriority = "high"; im.width = im.height = 600; im.src = ancho(x.i.replace("w=200&h=200", "w=600&h=600"), 800); izq.append(im);
+  const im = foto(x); im.loading = "eager"; im.fetchPriority = "high"; im.width = im.height = 600; im.src = ancho(x.i.replace("w=200&h=200", "w=600&h=600"), 800); izq.append(im); version(x, izq);
   if (pc(x) > 0) izq.append(el("em", "dto", "−" + pc(x) + "%"));
   izq.append(corazon(x));
   der.append(tienda(x), el("h1", "", x.n), el("p", "nota", T("Marca: ", "Brand: ") + x.b), precio(x), el("span", "dic", dicho(x, true)));
@@ -743,7 +769,7 @@ async function vRebajas() {
   titula(null, null, [[T("Rebajas de enero", "January sales")]]);
   const chips = el("div", "chips");
   R.cats.filter(c => c.reb).sort((a, b) => b.reb - a.reb).forEach(c => { const a = link("", U("/ofertas-" + c.id) + "?dto=1", nombreCat(c)); a.append(el("small", "", num(c.reb))); chips.append(a) });
-  if (vigente(top)) $v.append(seccion(T("Las mayores rebajas", "Biggest reductions"), porTandas(top.dto, tarjeta, el("div", "rej"), 12)));
+  if (vigente(top)) $v.append(seccion(T("Las mayores rebajas", "Biggest reductions"), porTandas(top.dto.filter(x => !cruzada(x)), tarjeta, el("div", "rej"), 12)));
   $v.append(seccion(T(num(R.reb) + " productos rebajados", num(R.reb) + " products on sale"), chips));
 }
 
