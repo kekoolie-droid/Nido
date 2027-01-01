@@ -561,47 +561,142 @@ async function vCategoria(cs, reb) {
 // Cómo lo escribe la gente → cómo lo llaman las tiendas («a|b» = cualquiera de las dos).
 const SINON = [[/\bgorras? americanas?\b/, "gorra"], [/\bchaquetas? americanas?\b|^ americanas?$|\bamericanas?(?= de (hombre|mujer))|\bblazers?\b/, "blazer|americana"]];
 const raiz = w => w.length > 3 && /[lrndj]es$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w;
+// Buscador (Keko, 01-01-2027: «debería encontrarlo todo»): sin palabras de relleno, con sinónimos y plurales, corrige
+// erratas y, si nada tiene todo lo pedido, enseña lo más parecido avisándolo. Nunca se queda en blanco.
+const RELLENO = new Set("a al an and con de del el en for in la las los o of on or para por que the to un una unas unos with y".split(" "));
+const FRASES = [[/\bcoffee makers?\b/g, "cafetera"], [/\bair ?fryers?\b/g, "freidora"], [/\bt shirts?\b/g, "camiseta"], [/\bvideo ?(juegos?|games?)\b/g, "juego"]];
+// [cómo lo escribe la gente, cómo puede venir en la tienda]; «=» es la palabra entera, no su principio
+const GRUPOS = [["comic comics tebeo tebeos historieta historietas", "comic tebeo libro manga"], ["libro libros book books", "libro book comic"],
+  ["zapatilla zapatillas zapas deportivas bambas sneaker sneakers shoes", "zapatilla sneaker bamba"], ["movil moviles smartphone smartphones telefono phone phones", "movil= moviles= smartphone telefono iphone="],
+  ["tele tv television televisor televisores", "televisor television tv="], ["portatil portatiles laptop laptops", "portatil laptop notebook="], ["auricular auriculares cascos headphone headphones headset earbuds", "auricular headphone headset earbud"],
+  ["colonia colonias perfume perfumes fragancia", "perfume colonia fragancia eau="], ["nevera neveras frigorifico frigorificos frigo fridge", "frigorifico nevera frigo="], ["lavaplatos lavavajillas dishwasher", "lavavajillas lavaplatos"],
+  ["aspirador aspiradora aspiradoras vacuum", "aspirador"], ["sudadera sudaderas hoodie hoodies", "sudadera hoodie"], ["camiseta camisetas tee", "camiseta tee= shirt="], ["chaqueta chaquetas cazadora cazadoras jacket jackets", "chaqueta cazadora jacket"],
+  ["patinete patinetes scooter scooters", "patinete scooter"], ["bicicleta bicicletas bici bicis bike bikes", "bici bike="], ["sofa sofas sillon sillones", "sofa sillon"], ["reloj relojes watch watches smartwatch", "reloj watch smartwatch"],
+  ["juguete juguetes toy toys", "juguete toy="], ["perro perros dog dogs", "perro dog="], ["gato gatos cat cats", "gato cat="], ["mochila mochilas backpack", "mochila backpack"], ["bolso bolsos bag bags", "bolso bag="], ["calcetin calcetines socks", "calcetin sock"],
+  ["vestido vestidos dress dresses", "vestido dress="], ["anillo anillos ring rings sortija", "anillo sortija ring="], ["pendiente pendientes earring earrings", "pendiente earring"], ["collar collares colgante necklace", "collar colgante necklace"],
+  ["gorra gorras gorro cap caps", "gorra gorro cap="], ["silla sillas chair", "silla chair"], ["mesa mesas table desk", "mesa table="], ["lampara lamparas lamp", "lampara lamp="], ["juego juegos game games", "juego game="],
+  ["nino ninos nina ninas infantil junior kids", "nino nina infantil junior kids="], ["hombre hombres men mens caballero", "hombre men= homme caballero"], ["mujer mujeres women womens woman dama", "mujer women= woman femme dama"]];
+// «hombre» y «mujer» casi nunca van en el nombre: ordenan y descartan lo del otro, pero no se exigen
+const OTRO = { hombre: ["mujer", "women=", "woman", "femme"], mujer: ["hombre", "men=", "homme"] };
+const GRUPO = Object.create(null); GRUPOS.forEach(([de, a]) => de.split(" ").forEach(w => GRUPO[w] = a.split(" ")));
+const termino = w => { const g = GRUPO[w] || GRUPO[raiz(w)]; return { w, tipo: !!g, v: g || [/^\d{1,3}$|^..?$/.test(w) ? w + "=" : raiz(w)], otro: g && OTRO[g[0]] } };
+const tiene = (t, v) => v.endsWith("=") ? t.includes(" " + v.slice(0, -1) + " ") : t.includes(" " + v);
+// distancia entre palabras (cambio, falta, sobra o dos letras bailadas), cortando en cuanto pasa de max
+function distancia(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let dos = null, una = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const f = [i]; let min = i;
+    for (let j = 1; j <= b.length; j++) {
+      f[j] = Math.min(una[j] + 1, f[j - 1] + 1, una[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) f[j] = Math.min(f[j], dos[j - 2] + 1);
+      if (f[j] < min) min = f[j];
+    }
+    if (min > max) return max + 1;
+    dos = una; una = f;
+  }
+  return una[b.length];
+}
+// La palabra que sí existe y más se parece; entre las igual de parecidas, la que más sale.
+function parecida(w, indice, extra) {
+  const max = w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0;
+  let mejor = "", d = max + 1, veces = 0;
+  const mira = (k, n) => {
+    if (k.length < 3 || k.startsWith(w) || (k[0] !== w[0] && k[1] !== w[0] && k[0] !== w[1])) return;
+    const x = distancia(w, k, max);
+    if (x < d || (x === d && x <= max && n > veces)) { mejor = k; d = x; veces = n }
+  };
+  if (max) { for (const k in indice) mira(k, indice[k].length); extra.forEach((n, k) => mira(k, n / 100)) }
+  return mejor;
+}
+// Más sitios donde buscar, con nuestro enlace de afiliado (sin precios ni fotos suyos).
+function fuera(q, ocio) {
+  const f = el("div", "amz fuera"), b = el("div", "bts");
+  const otra = (url, txt) => { const a = afil("boton s", url, txt); a.rel = "sponsored nofollow noopener"; return a };
+  b.append(amazon(q, "", T("Buscar «" + q + "» en Amazon", "Search “" + q + "” on Amazon")),
+    otra("https://sgkaa.com/g/7xeenx9ms2ec19638a18903dd028f6/?ulp=" + encodeURIComponent("https://www.miravia.es/search?q=" + encodeURIComponent(q)), T("Buscar en Miravia", "Search on Miravia")));
+  if (ocio) b.append(otra("https://www.awin1.com/cread.php?awinmid=17091&awinaffid=3203207&ued=" + encodeURIComponent("https://wakkap.com/search?q=" + encodeURIComponent(q)), T("Buscar en Wakkap", "Search on Wakkap")));
+  f.append(el("b", "", T("Búscalo también en otras tiendas", "Also search other shops")), b);
+  return f;
+}
+
 async function vBusqueda(q) {
   titula(T("Resultados de «" + q + "»", "Results for “" + q + "”"), "", [[T("Búsqueda", "Search")]]);
   document.querySelector(".top .bq input").value = q;
   document.head.append(Object.assign(el("meta"), { name: "robots", content: "noindex,follow" }));
-  const ws = SINON.reduce((t, x) => t.replace(x[0], x[1]), llano(q)).split(" ").filter(Boolean).map(raiz);
-  const tiene = (t, w) => w.split("|").some(v => t.includes(" " + v));
-  const halla = x => { const t = llano(x.n + " " + x.b + " " + x.t + " " + (x.cat || x.c)) + [x.b, x.t].map(s => " " + llano(s).replace(/ /g, "")).join(""); return ws.every(w => tiene(t, w)) };
+  const texto = FRASES.concat(SINON).reduce((t, x) => t.replace(x[0], x[1]), llano(q)).split(" ").filter(Boolean);
+  const claves = texto.filter(w => !RELLENO.has(w)), escritas = claves.length ? claves : texto;
+  let terminos = escritas.map(w => w.includes("|") ? { w, v: w.split("|") } : termino(w));
   $v.append(cargando());
   const [R, pal, ML, repes] = await Promise.all([resumen(), json("/datos/busca.json"), indiceVarias(), json("/datos/repes.json"), extras()]);
-  const ya = new Set, filtra = (d, cs, ref) => { const L = [], fuera = new Set(repes && repes[cs ? cs + "-" + ref : ref]); (d.items || []).forEach((x, pos) => { if (fuera.has(pos) || ya.has(x.l) || !x.i) return; const y = prepara(x, d, cs, ref); if (halla(y)) { ya.add(x.l); L.push(y) } }); return L };
-  const raices = await Promise.all(["c1", "c2", "o1", "o2", "o3"].map(async r => filtra(await trozo(archivo("", r)), "", r)));
-  let pend = [];
-  if (pal && R) {
-    let s = null;
-    ws.forEach(w => { const h = new Set, v = w.split("|"); for (const k in pal.p) if (v.some(a => k.startsWith(a))) pal.p[k].forEach(i => h.add(pal.f[i])); s = s ? new Set([...s].filter(f => h.has(f))) : h });
-    pend = [...s];
-    // si se busca una categoría o una tienda, sus trozos entran aunque el nombre del producto no la lleve
-    const n = f => +(f.match(/-(\d+)\.json$/) || [0, 0])[1]; pend.sort((a, b) => n(a) - n(b));
-  }
-  const varias = [];
+  const indice = pal ? pal.p : {};
+  const txt = x => llano(x.n + " " + x.b + " " + x.t + " " + (x.cat || x.c)) + [x.b, x.t].map(s => " " + llano(s).replace(/ /g, "")).join("") + " ";
+  // productos que venden varias tiendas y los de las listas de la portada: se miran todos
+  const sueltos = [];
   if (ML) ML.items.forEach(([n, b, ci, ch, k, p, o, tis, id]) => {
     const ts = tis.map(j => ML.t[j]), x = { n, b, p: p / 100, o: o ? o / 100 : undefined, ts, t: ts[0], c: ML.c[ci], id, pos: [ML.c[ci], ch, k] };
-    if (halla(x)) varias.push(x);
+    sueltos.push([x, txt(x)]);
   });
-  const datos = datosLista(varias.concat(raices.flat()));
-  const exacto = llano(q), peso = i => { const x = datos.L[i], n = llano(x.n); return n === exacto ? 3 : ws[0] && ws[0].split("|").some(v => n.startsWith(" " + v)) ? 2 : ws.every(w => tiene(llano(x.n + " " + x.b), w)) ? 1 : 0 };
-  const L = listado(datos, { peso });
-  $v.textContent = "";
-  const mas = el("button", "boton s", T("Buscar en más productos", "Search more products")); mas.type = "button";
-  const carga = async hasta => {
+  await Promise.all(["c1", "c2", "o1", "o2", "o3"].map(async r => {
+    const d = await trozo(archivo("", r)), no = new Set(repes && repes[r]);
+    (d.items || []).forEach((y, pos) => { if (!no.has(pos) && y.i) { const x = prepara(y, d, "", r); sueltos.push([x, txt(x)]) } });
+  }));
+  // dónde sale cada palabra; si no sale en ningún sitio, es una errata: se cambia por la más parecida
+  const situa = t => {
+    const h = new Set;
+    for (const k in indice) if (t.v.some(v => v.endsWith("=") ? k === v.slice(0, -1) : k.startsWith(v))) indice[k].forEach(i => h.add(pal.f[i]));
+    t.f = h; t.n = 0; sueltos.forEach(([, s]) => { if (t.v.some(v => tiene(s, v))) t.n++ });
+    return t.n || h.size;
+  };
+  let corregido = false, vocab;
+  terminos = terminos.map(t => {
+    situa(t); const hay = t.n + t.f.size; // también se corrige lo rarísimo (erratas que traen las tiendas: «zapatilals»)
+    if (hay >= 6 || t.tipo || /\d/.test(t.w)) return t;
+    if (!vocab) { vocab = new Map; sueltos.forEach(([, s]) => s.split(" ").forEach(w => vocab.set(w, (vocab.get(w) || 0) + 1))) }
+    const otra = parecida(t.w, indice, vocab); if (!otra) return t;
+    const u = termino(otra); situa(u); if (hay && u.n + u.f.size < hay * 50) return t;
+    corregido = true; return u;
+  });
+  const buscado = corregido ? terminos.map(t => t.w).join(" ") : q;
+  // pesa más la palabra rara (mafalda) que la de tipo (cómic, zapatillas…)
+  terminos.forEach(t => t.peso = t.f.size || t.n ? (t.tipo ? .35 : 1) / Math.log(3 + t.f.size + t.n / 100) : 0);
+  const principal = terminos.reduce((a, b) => b.peso > a.peso ? b : a, terminos[0] || { v: [], f: new Set, peso: 0 });
+  const mide = (x, s) => { let peso = 0; terminos.forEach(t => { if (t.v.some(v => tiene(s, v))) peso += t.peso }); x.s = peso; x.todo = terminos.every(t => t.v.some(v => tiene(s, v)) || (t.otro && !t.otro.some(v => tiene(s, v)))); return principal.v.some(v => tiene(s, v)) };
+  const ya = new Set, todo = [], algo = [];
+  const guarda = x => { if (x.todo) todo.push(x); algo.push(x) };
+  if (terminos.length) sueltos.forEach(([x, s]) => { if (mide(x, s) && !(x.l && ya.has(x.l))) { if (x.l) ya.add(x.l); guarda(x) } });
+  const filtra = (d, cs, ref) => { const no = new Set(repes && repes[cs + "-" + ref]); (d.items || []).forEach((y, pos) => { if (no.has(pos) || !y.i || ya.has(y.l)) return; const x = prepara(y, d, cs, ref); if (mide(x, txt(x))) { ya.add(x.l); guarda(x) } }) };
+  const num_ = f => +(f.match(/-(\d+)\.json$/) || [0, 0])[1], vale = f => terminos.reduce((a, t) => a + (t.f.has(f) ? t.peso : 0) + (t.v.some(v => f.startsWith(v.replace("=", ""))) ? 1 : 0), 0);
+  const pend = [...principal.f].map(f => [vale(f), f]).sort((a, b) => b[0] - a[0] || num_(a[1]) - num_(b[1])).map(x => x[1]);
+  const lee = async hasta => {
     let k = 0;
     while (pend.length && k < hasta) {
       const F = pend.splice(0, 6); k += F.length;
       const D = await Promise.all(F.map(f => trozo("/datos/" + f)));
-      datos.mete(D.flatMap((d, i) => { const m = F[i].match(/^(.*)-(\d+)\.json$/); return filtra(d, m[1], m[2]) }));
+      D.forEach((d, i) => { const m = F[i].match(/^(.*)-(\d+)\.json$/); filtra(d, m[1], m[2]) });
     }
-    datos.parcial = pend.length > 0; mas.hidden = !pend.length;
   };
-  datos.parcial = pend.length > 0;
-  await carga(datos.n >= 48 ? 0 : 18);
-  if (!datos.n && !pend.length) { $v.append(vacio(T("No hay ningún producto con «" + q + "». Prueba con otra palabra o con la marca.", "No product matches “" + q + "”. Try another word or a brand."), link("boton", U("/categorias"), T("Ver categorías", "See categories")))); return }
+  if (todo.length < 48) await lee(18);
+  if (!todo.length) await lee(18);
+  const entero = todo.length > 0, lista = entero ? todo : algo;
+  $v.textContent = "";
+  const ocio = lista.some(x => /ocio-|gaming|libro|comic/i.test(x.c)) || /\b(comic|tebeo|libro|manga|juego|funko|ps[45]|switch|xbox)/.test(llano(q));
+  if (corregido) $v.append(el("p", "aviso-b", T("Mostrando resultados de «" + buscado + "».", "Showing results for “" + buscado + "”.")));
+  if (!lista.length) {
+    $v.append(el("p", "aviso-b", T("Ahora mismo no tenemos «" + q + "» en nuestras tiendas.", "We don't have “" + q + "” in our shops right now.")), fuera(buscado, ocio));
+    const top = await json("/datos/top.json");
+    if (vigente(top)) $v.append(seccion(T("Mientras tanto, ofertas de hoy", "Meanwhile, today's deals"), rejilla(sorteo(top.dto, 12, new Set)), [T("Ver más ofertas", "More deals"), U("/ofertas")]));
+    return;
+  }
+  if (!entero) $v.append(el("p", "aviso-b", T("No vemos ningún producto que tenga todo lo que pides en «" + q + "». Esto es lo más parecido.", "We can't find a product matching everything in “" + q + "”. These are the closest.")));
+  $v.append(fuera(buscado, ocio));
+  const datos = datosLista(lista.slice());
+  const exacto = llano(buscado), peso = i => { const x = datos.L[i], n = llano(x.n); return (x.s || 0) * 10 + (n === exacto ? 3 : principal.v.some(v => n.startsWith(" " + v.replace("=", " "))) ? 1 : 0) };
+  const L = listado(datos, { peso });
+  const mas = el("button", "boton s", T("Buscar en más productos", "Search more products")); mas.type = "button";
+  let puestos = lista.length;
+  const carga = async hasta => { await lee(hasta); datos.mete(lista.slice(puestos)); puestos = lista.length; datos.parcial = pend.length > 0; mas.hidden = !pend.length };
+  datos.parcial = pend.length > 0; mas.hidden = !pend.length;
   mas.onclick = async () => { mas.disabled = true; await carga(24); mas.disabled = false; L.refresca() };
   const pie = el("p"); pie.style.textAlign = "center"; pie.append(mas); $v.append(L.nodo, pie);
   await L.inicia();

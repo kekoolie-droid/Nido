@@ -302,3 +302,9 @@ span.cpn{justify-content:flex-start}
  .barra button{flex:none;font-size:.8rem;padding:7px 10px}
  .barra select{flex:none;max-width:40%;font-size:.8rem;padding:6px 4px}
 }
+
+/* buscador: avisos y botones a otras tiendas */
+.aviso-b{margin:0 0 12px;font-weight:600}
+.amz.fuera .bts{display:flex;flex-wrap:wrap;gap:8px}
+.amz.fuera{margin:0 0 16px}
+@media(max-width:759px){.amz.fuera:not(.ocio){flex-wrap:wrap}.amz.fuera:not(.ocio) .bts a{max-width:none}}
