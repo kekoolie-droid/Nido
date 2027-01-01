@@ -106,9 +106,11 @@ function evolucion(x) {
   t += "H41V" + Y(hoy) + "H43";
   if (dif < -.005) e.classList.add("baja"); else if (dif > .005) e.classList.add("sube");
   e.innerHTML = '<svg width="46" height="18" viewBox="0 0 46 18" aria-hidden="true"><path d="' + t + '"/><circle cx="43" cy="' + Y(hoy) + '" r="2.5"/></svg>';
-  e.append(el("span", "", dif < -.005 ? T("Ha bajado " + eur(-dif) + " desde el " + desde, "Down " + eur(-dif) + " since " + desde)
+  const txt = dif < -.005 ? T("Ha bajado " + eur(-dif) + " desde el " + desde, "Down " + eur(-dif) + " since " + desde)
     : dif > .005 ? T("Ha subido " + eur(dif) + " desde el " + desde, "Up " + eur(dif) + " since " + desde)
-    : mx - mn >= .005 ? T("Igual que el " + desde, "Same as on " + desde) : T("Mismo precio desde el " + desde, "Same price since " + desde)).replace(" €", "\u00a0€").replace(" el ", " el\u00a0"));
+    : mx - mn >= .005 ? T("Igual que el " + desde, "Same as on " + desde) : T("Mismo precio desde el " + desde, "Same price since " + desde);
+  // la cifra no se separa del símbolo ni la fecha de su «el»
+  e.append(el("span", "", txt.replace(" €", "\u00a0€").replace(" el ", " el\u00a0")));
   return e;
 }
 // Historial de una ficha comparada: el precio más bajo de cada día que la hemos visto.
