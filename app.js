@@ -608,7 +608,7 @@ async function vFicha() {
   const [, , cs, ref, h] = RUTA.split("/");
   $v.append(cargando());
   const [R] = await Promise.all([resumen(), extras()]);
-  const busca = async (archivoU, c, r) => { const d = await trozo(archivoU), x = d.items.find(x => ident(x) === h); return x && prepara(x, d, c, r) };
+  const busca = async (archivoU, c, r) => { const d = await trozo(archivoU), x = d.items.find(x => ident(x) === h) || d.items.find(x => x.hv === h); return x && prepara(x, d, c, r) };
   let x = null, datos = null, idx = -1;
   if (ref !== "x") x = await busca(archivo(cs, ref), /^m?\d+$/.test(ref) ? cs : "", ref);
   if (!x) {
@@ -696,7 +696,7 @@ async function vGuardados() {
   titula(null, T("Se guardan solo en este navegador.", "Saved only in this browser."), [[T("Guardados y alertas", "Saved and alerts")]]);
   $v.append(cargando()); await extras(); $v.textContent = "";
   const L = guardados().map(v => ({ ...v, c: v.c || slug(v.cat || "Otros"), r: v.r || "x" }));
-  const hoy = await Promise.all(L.map(async v => { if (v.r === "x") return null; const d = await trozo(archivo(v.c, v.r)), a = d.items.find(a => ident(a) === (v.id || huella(v.l))); return a ? prepara(a, d, /^m?\d+$/.test(v.r) ? v.c : "", v.r) : null }));
+  const hoy = await Promise.all(L.map(async v => { if (v.r === "x") return null; const d = await trozo(archivo(v.c, v.r)), q = v.id || huella(v.l), a = d.items.find(a => ident(a) === q) || d.items.find(a => a.hv === q); return a ? prepara(a, d, /^m?\d+$/.test(v.r) ? v.c : "", v.r) : null }));
   const g = L.length ? rejilla(L) : null;
   if (g) L.forEach((v, i) => {
     const c = g.children[i], y = hoy[i], p = y ? +y.p : null, ev = evolucion(y || { l: v.l }), viejo = c.querySelector(".ev");
