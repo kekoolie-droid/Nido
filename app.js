@@ -83,16 +83,55 @@ function dicho(x) {
 }
 // Historial de una ficha comparada: el precio más bajo de cada día que la hemos visto.
 const serieFicha = h => h.map(([dia, p]) => [Math.round((new Date(dia) - new Date(h[0][0])) / 864e5), p, dia]);
-function grafica(l, propia) {
+// Escalones: cada precio ocupa los días en que lo vimos. Los textos son HTML (no SVG) para que no se estiren.
+function grafica(l, propia, ahora) {
   const d = el("div"), s = propia || serie(l);
-  if (s.length < 2) { d.append(el("p", "nota", T("No hemos visto cambios en su precio desde que lo seguimos.", "No price change seen since we started tracking it."))); return d }
-  const H = 70, ps = s.map(v => v[1]), mn = Math.min(...ps), mx = Math.max(...ps), ini = s[0][0], fin = s[s.length - 1][0];
-  const X = i => 2 + 96 * (i - ini) / (fin - ini || 1), Y = p => mx - mn < .005 ? H / 2 : 6 + (H - 12) * (mx - p) / (mx - mn);
-  let t = "M" + X(ini) + " " + Y(s[0][1]);
-  for (let k = 1; k < s.length; k++) t += "H" + (X(s[k - 1][0]) + X(s[k][0])) / 2 + "V" + Y(s[k][1]) + "H" + X(s[k][0]);
-  const g = el("div", "ry");
-  g.innerHTML = '<svg viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" role="img"><path d="' + t + '" vector-effect="non-scaling-stroke"/></svg><i style="left:' + X(fin) + '%;top:' + Y(s[s.length - 1][1]) / H * 100 + '%"></i>';
-  d.append(g, el("p", "nota", T("Precios vistos del ", "Prices seen from ") + fecha(s[0][2]) + T(" al ", " to ") + fecha(s[s.length - 1][2]) + ": " + T("mínimo ", "lowest ") + eur(mn) + T(", máximo ", ", highest ") + eur(mx) + "."));
+  if (s.length < 2) {
+    // Sin días anteriores: solo el precio y la fecha que sí hemos visto.
+    const dia = s.length ? s[0][2] : ahora && ahora.f, p = s.length ? s[0][1] : ahora && ahora.p;
+    if (!dia || !(p > 0)) return d;
+    const g = el("div", "gp uno"), r = el("div", "gp-r"), c = el("div", "gp-g"), f = el("div", "gp-d"), e = el("em"), punto = el("i"), cuando = el("span", "", dia.slice(8, 10) + "/" + dia.slice(5, 7));
+    r.append(el("b", "", T("Aún sin cambios de precio", "No price changes yet")), el("span", "", T("visto el ", "seen on ") + fecha(dia)));
+    e.append(eur(p)); [e, punto, cuando].forEach(x => x.style.left = "50%"); e.style.top = punto.style.top = "40px";
+    c.append(e, punto); f.append(cuando); g.append(r, c, f); d.append(g); return d;
+  }
+  const ini = s[0][0], n = s[s.length - 1][0] - ini + 1, ps = s.map(v => v[1]), mn = Math.min(...ps), mx = Math.max(...ps);
+  const antes = ps[0], hoy = ps[ps.length - 1], dif = hoy - antes, hay = mx - mn >= .005, rango = Math.max(mx - mn, mx * .06) || 1;
+  const ALTO = hay && !(Math.abs(hoy - mn) < .005) ? 142 : 124;
+  const X = i => 1.5 + 97 * i / n, Y = p => 68 - 64 * (p - (mx + mn) / 2) / rango, igual = (a, b) => Math.abs(a - b) < .005;
+  const tr = []; s.forEach(([i, p]) => { if (!tr.length || !igual(tr[tr.length - 1].p, p)) tr.push({ p, a: i - ini }) });
+  tr.forEach((t, k) => { t.b = k + 1 < tr.length ? tr[k + 1].a : n; t.x = (X(t.a) + X(t.b)) / 2; t.y = Y(t.p) });
+  const linea = "M" + X(0) + " " + tr[0].y + tr.map((t, k) => (k ? "V" + t.y : "") + "H" + X(t.b)).join("");
+  const orilla = x => x < 14 ? "izq" : x > 86 ? "der" : "";
+  const pct = Math.abs(dif) / antes * 100, cuanto = eur(Math.abs(dif)) + " (" + (dif < 0 ? "−" : "+") + (pct < 1 ? "<1" : Math.round(pct)) + (EN ? "%" : " %") + ")";
+  const titular = dif < -.005 ? T("↘ Ha bajado ", "↘ Down ") + cuanto : dif > .005 ? T("↗ Ha subido ", "↗ Up ") + cuanto : hay ? T("Ha vuelto al precio inicial", "Back to its first price") : T("Sin cambios de precio", "No price change");
+  const g = el("div", "gp"), r = el("div", "gp-r " + (dif < -.005 ? "baja" : dif > .005 ? "sube" : "")), c = el("div", "gp-g"), f = el("div", "gp-d");
+  r.append(el("b", "", titular), el("span", "", T("desde el ", "since ") + fecha(s[0][2])));
+  c.innerHTML = '<svg viewBox="0 0 100 ' + ALTO + '" preserveAspectRatio="none" aria-hidden="true"><path class="s" d="' + linea + "V" + ALTO + "H" + X(0) + 'Z"/><path class="l" d="' + linea + '" vector-effect="non-scaling-stroke"/></svg>';
+  // El mínimo se señala siempre (debajo de su escalón si no es el de ahora); arriba, ahora, el primero, el máximo y los que quepan.
+  const ult = tr[tr.length - 1], abajo = hay && !igual(ult.p, mn), puestos = [];
+  const cifra = (t, que, cls) => {
+    const e = el("em", (cls + " " + orilla(t.x)).trim()); e.style.left = t.x + "%"; e.style.top = t.y + "px";
+    if (que) e.append(el("small", "", que)); e.append(eur(t.p)); c.append(e);
+  };
+  if (abajo) { cifra([...tr].reverse().find(t => igual(t.p, mn)), T("Mínimo", "Lowest"), "min bajo"); c.style.height = ALTO + "px" }
+  [ult, tr[0], tr.find(t => igual(t.p, mx)), ...tr].forEach(t => {
+    if ((abajo && igual(t.p, mn)) || puestos.includes(t) || puestos.some(u => Math.abs(u.x - t.x) < 27 && Math.abs(u.y - t.y) < 40)) return;
+    puestos.push(t);
+    const min = hay && igual(t.p, mn);
+    cifra(t, t === ult ? (min ? T("Ahora, el mínimo", "Now, the lowest") : T("Ahora", "Now")) : t === tr[0] ? T("Antes", "Before") : igual(t.p, mx) ? T("Máximo", "Highest") : "", min ? "min" : "");
+  });
+  const punto = el("i"); punto.style.left = X(n) + "%"; punto.style.top = ult.y + "px"; c.append(punto);
+  // Fechas en la base: todas si son pocas; si no, la primera, la última y los cambios que quepan.
+  const dias = []; const cambios = new Set(tr.map(t => t.a));
+  [s[0], s[s.length - 1], ...s.filter(v => s.length <= 6 || cambios.has(v[0] - ini))].forEach(([i, , dia]) => {
+    const x = (X(i - ini) + X(i - ini + 1)) / 2;
+    if (dias.some(u => Math.abs(u - x) < 14)) return;
+    dias.push(x);
+    const e = el("span", orilla(x), dia.slice(8, 10) + "/" + dia.slice(5, 7)); e.style.left = x + "%"; f.append(e);
+  });
+  g.append(r, c, f);
+  d.append(g, el("p", "nota", propia ? T("El precio más bajo entre las tiendas cada día que lo hemos comprobado.", "The lowest price across shops on each day we checked.") : T("Precios de la tienda los días que los hemos comprobado.", "Shop prices on the days we checked.")));
   return d;
 }
 function logo(nombre, l) {
@@ -544,6 +583,8 @@ async function vFicha() {
   }
   let it = x ? POR.get(x.l) : CMP && CMP.items.find(it => it.o.some(o => huella(o.l) === h));
   if (!x && it) x = comoOferta(it);
+  // Los de «Han bajado» que no están en ningún índice: la ficha sale de los datos de la propia bajada.
+  if (!x) { const q = PRE && PRE.b && PRE.b.find(q => huella(q.l) === h); if (q) x = prepara({ ...q, p: +q.p }, {}, cs, "x") }
   const F = x && x.id ? await trozo("/datos/f-" + x.c + "-" + x.r.slice(1) + ".json") : null, det = F && F.items[x.id];
   if (det) it = null;
   $v.textContent = "";
@@ -572,7 +613,7 @@ async function vFicha() {
     it.o.forEach(o => { const li = el("li"), n = el("span", "", o.t), p = el("b", "", eur(o.p)); if (o.a) p.append(el("s", "", eur(o.a))); if (o.e) n.append(el("small", "", "+ " + eur(o.e) + T(" de envío", " shipping"))); li.append(n, p, afil("boton s", o.l, T("Ver", "View"))); ul.append(li) });
     der.append(el("h2", "", T("Dónde comprarlo", "Where to buy it")), ul, el("p", "nota", T("Mismo código EAN. Precios del " + fecha(CMP.fecha) + ", sin gastos de envío salvo donde se indica.", "Same EAN code. Prices as of " + fecha(CMP.fecha) + ", shipping not included unless shown.")));
   }
-  der.append(el("h2", "", T("Evolución del precio", "Price history")), det ? grafica(x.l, serieFicha(det.h)) : grafica(x.l));
+  der.append(el("h2", "", T("Evolución del precio", "Price history")), grafica(x.l, det && det.h ? serieFicha(det.h) : null, { p: x.p, f: R && R.fecha }));
   if (det && (det.d || det.s)) {
     der.append(el("h2", "", T("Descripción", "Description")));
     if (det.s) der.append(el("p", "", det.s));
