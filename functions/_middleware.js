@@ -32,7 +32,7 @@ const CATEGORIAS = {
   "/categorias": {es:["Todas las categorías de ofertas | UnBuenPrecio", "Directorio de categorías y subcategorías con productos de tiendas afiliadas.", "Todas las categorías"], en:["All deal categories | UnBuenPrecio", "Directory of categories and subcategories with products from affiliate shops.", "All categories"]},
   "/ofertas": {es:["Chollos y ofertas de hoy con bajadas de precio | UnBuenPrecio", "Chollos y ofertas de hoy: los mayores descuentos, las bajadas de precio y las ofertas con cupón de nuestras tiendas.", "Ofertas de hoy"], en:["Today's deals and price drops | UnBuenPrecio", "The biggest discounts, price drops and deals with coupon from our shops.", "Today's deals"]},
   "/comparar": {es:["Comparador de precios: dónde comprar más barato | UnBuenPrecio", "Compara precios del mismo producto (mismo código EAN) en varias tiendas y mira dónde comprarlo más barato.", "Comparador de precios"], en:["Price comparison: same product across shops | UnBuenPrecio", "Products with the same EAN code in several shops and where they cost less.", "Price comparison"]},
-  "/tiendas": {es:["Tiendas con ofertas y cupones | UnBuenPrecio", "Las tiendas afiliadas cuyos productos y cupones reunimos.", "Tiendas"], en:["Shops with deals and coupons | UnBuenPrecio", "The affiliate shops whose products and coupons we gather.", "Shops"]},
+  "/tiendas": {es:["Tiendas con ofertas y cupones | UnBuenPrecio", "Todas las tiendas afiliadas cuyos productos y cupones reunimos en UnBuenPrecio, con sus ofertas al día.", "Tiendas"], en:["Shops with deals and coupons | UnBuenPrecio", "All the affiliate shops whose products and coupons UnBuenPrecio gathers, with their up-to-date deals.", "Shops"]},
   "/guardados": {noindex:true, es:["Guardados y alertas | UnBuenPrecio", "Tus productos guardados y tus alertas, solo en este navegador.", "Guardados y alertas"], en:["Saved and alerts | UnBuenPrecio", "Your saved products and alerts, only in this browser.", "Saved and alerts"]},
   "/ofertas-otros": {noindex:true, cat:"Otros", es:["Otras ofertas de las tiendas | UnBuenPrecio", "Productos que no encajan en el resto de categorías.", "Otras ofertas"], en:["Other deals from the shops | UnBuenPrecio", "Products that don't fit the other categories.", "Other deals"]},
   "/rebajas-enero": {reb:true, es:["Rebajas de enero {año}: ofertas con descuento real | UnBuenPrecio", "Solo productos en los que la tienda publica el precio anterior, con su foto y ordenados por descuento. Zapatillas, ropa, joyería, hogar y más.", "Rebajas de <span>enero</span>"], en:["January sales: real shop discounts | UnBuenPrecio", "Only products where the shop publishes the previous price, with a photo and sorted by discount. Sneakers, clothing, jewellery, home and more.", "January <span>sales</span>"]},
@@ -142,12 +142,42 @@ async function guia(context, url, ruta, ingles) {
   const categoria = (r) => (ingles && (cats.find((c) => c.id === r.slice(9)) || {}).en) || CATEGORIAS[r].cat;
   const buscadas = BUSCADAS.filter(([r]) => r !== ruta && (r !== "/rebajas-enero" || temporada())).map(([r, es, uk]) => [ingles ? uk : es, r]);
   return `<section class="guia w"><h2>${h.replace("{año}", año)}</h2>${parrafos.map((p) => `<p>${p}</p>`).join("")}` +
+    await comparadas(ruta, ingles) +
     lista(ingles ? "Popular right now" : "Lo más buscado ahora", buscadas) +
     lista(ingles ? "By type" : "Por tipo", subs) +
     lista(ingles ? "By brand" : "Por marca", (g.m || []).map((m) => [m, ruta + "?marca=" + encodeURIComponent(m)])) +
     lista(ingles ? "Models and sizes" : "Modelos y medidas", (g.q || []).map((q) => [q, "/?q=" + encodeURIComponent(q)])) +
     lista(ingles ? "You may also like" : "También te puede interesar", g.e ? g.e.map(([x, d]) => [(ingles && ENLACES_EN[x]) || x, d]) : (g.r || []).map((r) => [categoria(r), r])) + `</section>`;
 }
+// Fichas que comparan el mismo producto en varias tiendas, con el precio más bajo de hoy. Van en el HTML para que
+// los buscadores lleguen a ellas sin ejecutar nada. En portada y comparador se turnan las categorías.
+const direccionFicha = (x) => "/p/" + x.c + "/" + x.r + "/" + x.id + "/" + (llano(x.n).trim().replace(/ /g, "-").slice(0, 70).replace(/-$/, "") || "producto");
+async function comparadas(ruta, ingles) {
+  const cs = ruta.startsWith("/ofertas-") ? ruta.slice(9) : "";
+  if (!cs && ruta !== "/" && ruta !== "/comparar") return "";
+  const r = await leeDato("/datos/comparar-top.json");
+  if (!r.ok) return "";
+  const d = await r.json().catch(() => null);
+  if (!d || !d.items) return "";
+  const porCat = new Map(), marcas = {};
+  for (const x of d.items) {
+    if (!/^m\d+$/.test(x.r || "") || !x.id || !x.i || !(+x.p > 0) || !(x.k > 1) || (cs && x.c !== cs)) continue;
+    const m = x.c + "|" + x.b;
+    if ((marcas[m] = (marcas[m] || 0) + 1) > 2) continue;
+    if (!porCat.has(x.c)) porCat.set(x.c, []);
+    porCat.get(x.c).push(x);
+  }
+  const L = [], max = ruta === "/comparar" ? 24 : 12;
+  for (let i = 0; L.length < max && [...porCat.values()].some((c) => c[i]); i++)
+    for (const c of porCat.values()) if (c[i] && L.length < max) L.push(c[i]);
+  if (!L.length) return "";
+  const euros = (v) => ingles ? "€" + (+v).toFixed(2) : (+v).toFixed(2).replace(".", ",") + " €";
+  return `<h3>${ingles ? "Compared across shops today" : "Comparados hoy en varias tiendas"}</h3><ul class="fichas">` +
+    L.map((x) => `<li><a href="${(ingles ? "/en" : "") + escapa(direccionFicha(x))}">${escapa(x.n)}</a> <span>${ingles ? "from" : "desde"} ${euros(x.p)} · ${x.k} ${ingles ? "shops" : "tiendas"}</span></li>`).join("") + "</ul>";
+}
+// Migas de pan en datos estructurados: las mismas que se ven en la página.
+const migas = (pasos) => '<script type="application/ld+json">' + JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: pasos.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) }).replace(/</g, "\\u003c") + "</script>";
 const conGuia = (res, html) => html ? new HTMLRewriter().on("main", { element(e) { e.after(html, { html: true }); } }).transform(res) : res;
 
 // Sirve una página en inglés o una página de categoría a partir de la página en castellano, cambiando la cabecera.
@@ -179,6 +209,7 @@ async function pagina(context, url, ruta, ingles) {
     .on("#h1", { element(e) { e.setInnerContent("Find a product and see where it costs less"); } })
     .on("#sub", { element(e) { e.setInnerContent("Deals from affiliate shops, the same product compared across shops and current coupons."); } });
   if (cat && cat.noindex) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
+  if (cat && cat.cat && !ingles) w = w.on("head", { element(e) { e.append(migas([["Inicio", WEB + "/"], ["Categorías", WEB + "/categorias"], [cat.cat, direccion]]), { html: true }); } });
   if (cat) w = w
     .on("#h1", { element(e) { e.setInnerContent(extra, { html: true }); } })
     .on("#sub", { element(e) { e.setInnerContent(desc); } });
@@ -198,8 +229,7 @@ async function sitemapImagenes(context, url) {
   const r = await leeDato("/datos/comparar-top.json");
   const items = r.ok ? (await r.json().catch(() => ({ items: [] }))).items : [];
   const xml = items.filter((x) => x.i && x.id && /^m\d+$/.test(x.r || "")).map((x) => {
-    const nombre = llano(x.n).trim().replace(/ /g, "-").slice(0, 70).replace(/-$/, "") || "producto";
-    return `<url><loc>${escapa(WEB + "/p/" + x.c + "/" + x.r + "/" + x.id + "/" + nombre)}</loc><image:image><image:loc>${escapa(grande(x.i))}</image:loc></image:image></url>`;
+    return `<url><loc>${escapa(WEB + direccionFicha(x))}</loc><image:image><image:loc>${escapa(grande(x.i))}</image:loc></image:image></url>`;
   }).join("\n");
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${xml}\n</urlset>\n`,
     { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
@@ -265,6 +295,8 @@ async function ficha(context, url, ruta, ingles) {
     if (/^\d{13}$/.test(h)) producto.gtin13 = h;
     w = w.on("head", { element(e) { e.append('<script type="application/ld+json">' + JSON.stringify(producto).replace(/</g, "\\u003c") + "</script>", { html: true }); } });
   }
+  const seccion = CATEGORIAS["/ofertas-" + partes[2]];
+  if (it && seccion && !ingles) w = w.on("head", { element(e) { e.append(migas([["Inicio", WEB + "/"], ["Categorías", WEB + "/categorias"], [seccion.cat, WEB + "/ofertas-" + partes[2]], [nombre, direccion]]), { html: true }); } });
   if (!it) w = w.on("head", { element(e) { e.append('<meta name="robots" content="noindex,follow">', { html: true }); } });
   if (ingles) w = w
     .on("html", { element(e) { e.setAttribute("lang", "en"); } })
@@ -327,7 +359,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011434"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011741"></script></body></html>';
 }
 
 async function atender(context) {

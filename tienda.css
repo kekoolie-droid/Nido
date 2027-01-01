@@ -272,3 +272,10 @@ span.cpn{justify-content:flex-start}
 /* Foto que llega en el HTML de la ficha mientras se cargan los datos */
 .previa{margin:0 auto;max-width:360px}
 .previa img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+
+/* Sitio reservado mientras se cargan los productos: sin saltos al llegar (CLS) */
+#v{min-height:100vh}
+.guia .fichas{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:28px}
+.guia .fichas li{break-inside:avoid;padding:0 0 10px;line-height:1.4;font-size:.9rem}
+.guia .fichas a{color:var(--texto);font-weight:600}
+.guia .fichas span{display:block;color:var(--gris);font-size:.82rem}
