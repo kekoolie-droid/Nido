@@ -359,7 +359,7 @@ function paginaCodigo(html, ruta, t) {
 <section id="prod" data-tienda="${t.nombre}" hidden><h2>Productos de ${t.nombre}</h2><div class="pg"></div></section>
 ${t.cat && CATEGORIAS[t.cat] ? `<a class="ir" href="${t.cat}">Ver ofertas de ${CATEGORIAS[t.cat].cat.toLowerCase()}</a>` : ""}<a class="ir" href="/cupones">Ver los cupones de todas las tiendas</a></main>`;
   w = w.replace(/<main>[\s\S]*<\/main>/, () => cuerpo).replace("</head>", () => ESTILO_CODIGO + "</head>");
-  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011741"></script></body></html>';
+  return w.slice(0, w.lastIndexOf("<script>")) + GUION_CODIGO + '<script src="/cab.js?v=202701011748"></script></body></html>';
 }
 
 async function atender(context) {
@@ -446,6 +446,12 @@ export async function onRequest(context) {
   }
   const extra = (sin ? "" : "<script>" + MEDIDOR + "</script>") +
     (marcar ? AVISO("Tus visitas ya no cuentan en este navegador") : desmarcar ? AVISO("Tus visitas vuelven a contar en este navegador") : "");
-  if (!extra) return res;
-  return new HTMLRewriter().on("body", { element(e) { e.append(extra, { html: true }); } }).transform(res);
+  // La portada sale ya con su cabecera (clase «portada»), para que no salte cuando app.js la completa.
+  const u = new URL(context.request.url);
+  const portada = (u.pathname === "/" || u.pathname === "/en/") && !(u.searchParams.get("q") || "").trim();
+  if (!extra && !portada) return res;
+  let w = new HTMLRewriter();
+  if (portada) w = w.on("body", { element(e) { e.setAttribute("class", "portada"); } });
+  if (extra) w = w.on("body", { element(e) { e.append(extra, { html: true }); } });
+  return w.transform(res);
 }

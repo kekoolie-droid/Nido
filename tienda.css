@@ -275,6 +275,10 @@ span.cpn{justify-content:flex-start}
 
 /* Sitio reservado mientras se cargan los productos: sin saltos al llegar (CLS) */
 #v{min-height:100vh}
+.portada .cabp{min-height:315px}
+@media(min-width:600px){.portada .cabp{min-height:300px}}
+@media(min-width:760px){.portada .cabp{min-height:228px}}
+@media(min-width:1000px){.portada .cabp{min-height:210px}}
 .guia .fichas{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:28px}
 .guia .fichas li{break-inside:avoid;padding:0 0 10px;line-height:1.4;font-size:.9rem}
 .guia .fichas a{color:var(--texto);font-weight:600}
