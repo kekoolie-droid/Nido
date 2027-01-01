@@ -170,7 +170,7 @@ async function ficha(context, url, ruta, ingles) {
   let it = null;
   const c = await context.env.ASSETS.fetch(new Request(new URL("/comparar.json", url)));
   if (c.ok) it = (await c.json()).items.find((i) => i.o.some((o) => huella(o.l) === h));
-  let dato = null, trozo = null; // ficha con datos del día: imagen, marca, precio mínimo y tiendas
+  let dato = null, trozo = null, alto = 0; // ficha con datos del día: imagen, marca, precio mínimo y tiendas
   // ficha de un producto que venden varias tiendas: /p/categoría/m<trozo>/EAN/nombre
   if (!it && /^m\d+$/.test(partes[3] || "") && /^[a-z0-9-]+$/.test(partes[2] || "")) {
     // al cambiar el catálogo un producto puede pasar al trozo de al lado: se mira también ahí
@@ -179,7 +179,14 @@ async function ficha(context, url, ruta, ingles) {
       if (j < 0) continue;
       const m = await context.env.ASSETS.fetch(new Request(new URL("/datos/m-" + partes[2] + "-" + j + ".json", url)));
       const a = m.ok && (await m.json().catch(() => ({ items: [] }))).items.find((x) => x[6] === h);
-      if (a) { dato = a; trozo = "m" + j; it = { n: a[0] }; break; }
+      if (a) {
+        dato = a; trozo = "m" + j; it = { n: a[0] };
+        // el precio más alto sale de la ficha: todas las tiendas y variantes
+        const f = await context.env.ASSETS.fetch(new Request(new URL("/datos/f-" + partes[2] + "-" + j + ".json", url)));
+        const ficha = f.ok && (await f.json().catch(() => ({ items: {} }))).items[h];
+        if (ficha) alto = Math.max(...ficha.v.flatMap((v) => v[2].map((o) => o[1])));
+        break;
+      }
     }
   }
   const nombre = it ? it.n : (partes[5] || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase()) || "Producto";
@@ -208,6 +215,7 @@ async function ficha(context, url, ruta, ingles) {
   if (dato && imagen) {
     const producto = { "@context": "https://schema.org", "@type": "Product", name: nombre, image: [imagen], url: direccion,
       offers: { "@type": "AggregateOffer", priceCurrency: "EUR", lowPrice: (dato[3] / 100).toFixed(2), offerCount: dato[5].length } };
+    if (alto * 100 >= dato[3]) producto.offers.highPrice = alto.toFixed(2);
     if (marca) producto.brand = { "@type": "Brand", name: marca };
     if (/^\d{13}$/.test(h)) producto.gtin13 = h;
     w = w.on("head", { element(e) { e.append('<script type="application/ld+json">' + JSON.stringify(producto).replace(/</g, "\\u003c") + "</script>", { html: true }); } });
