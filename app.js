@@ -360,7 +360,7 @@ async function datosCategoria(cs) {
   const donde = [];
   d.f.forEach(([ref, P]) => { if (typeof P === "number") for (let k = 0; k < P; k++) donde.push([ref, k]); else P.forEach(k => donde.push([ref, k])) });
   return {
-    n: d.p.length, p: d.p, o: d.o, m: d.mi, t: d.ti, s: d.s, k: d.k || [], marcas: d.m, tiendas: d.t, fecha: d.fecha,
+    sub: d.sub, n: d.p.length, p: d.p, o: d.o, m: d.mi, t: d.ti, s: d.s, k: d.k || [], marcas: d.m, tiendas: d.t, fecha: d.fecha,
     // Las ofertas y el catálogo principal se refrescan cada día: se comprueba por huella que la posición siga siendo ese artículo.
     carga: ids => Promise.all(ids.map(async i => { const [ref, k] = donde[i], a = await trozo(archivo(cs, ref)), h = d.v && d.v[i]; let x = a.items[k]; if (h && (!x || ident(x) !== h)) x = a.items.find(y => ident(y) === h); return x && prepara(x, a, cs, ref) })).then(L => L.filter(Boolean))
   };
@@ -429,10 +429,10 @@ const REBAJADOS = "&rh=p_8%3A10-", USADOS = "&rh=n%3A599364031%2Cp_n_condition-t
 const franjaAmazon = cs => { const d = el("div", "amz"); d.append(el("b", "", T("¿Buscas más? Mira también en Amazon.", "Looking for more? Check Amazon too.")), amazon(AMZ[cs], REBAJADOS, T("Ver ofertas en Amazon", "See deals on Amazon"))); return d };
 // Los cuatro botones llevan primero a productos propios (ocio.json); desde allí se puede seguir en Amazon (encargo del 01-01-2027).
 const OCIO = {
-  libros: { nombre: ["Libros", "Books"], titulo: ["Libros de videojuegos y sagas", "Video game and saga books"], texto: ["Libros de arte, guías y novelas, nuevos, con el precio de cada tienda.", "New art books, guides and novels, with each shop's price."], q: "", filtro: USADOS, amazon: ["Ver libros de segunda mano en Amazon", "Second-hand books on Amazon"] },
+  libros: { nombre: ["Libros", "Books"], titulo: ["Libros de videojuegos y sagas", "Video game and saga books"], texto: ["Libros de arte, guías y novelas, nuevos. Filtra por precio y tienda.", "New art books, guides and novels. Filter by price and shop."], q: "", filtro: USADOS, amazon: ["Ver libros de segunda mano en Amazon", "Second-hand books on Amazon"] },
   comics: { nombre: ["Cómics y manga", "Comics and manga"], titulo: ["Cómics y manga", "Comics and manga"], texto: ["Tomos nuevos con el precio de cada tienda.", "New volumes with each shop's price."], q: "cómics y manga", filtro: USADOS, amazon: ["Ver cómics de segunda mano en Amazon", "Second-hand comics on Amazon"] },
-  mesa: { nombre: ["Juegos de mesa", "Board games"], titulo: ["Juegos de mesa, cartas y puzles", "Board games, cards and puzzles"], texto: ["De menor a mayor precio, con el de cada tienda.", "From lowest to highest price, as each shop lists it."], q: "juegos de mesa", filtro: REBAJADOS, amazon: ["Ver juegos de mesa en Amazon", "Board games on Amazon"] },
-  videojuegos: { nombre: ["Videojuegos", "Video games"], titulo: ["Videojuegos en oferta", "Video game deals"], texto: ["Juegos para PlayStation, Xbox y Nintendo, ordenados por el descuento que publica cada tienda.", "PlayStation, Xbox and Nintendo games, sorted by the discount each shop publishes."], q: "videojuegos", filtro: REBAJADOS, amazon: ["Ver videojuegos en Amazon", "Video games on Amazon"] }
+  mesa: { nombre: ["Juegos de mesa", "Board games"], titulo: ["Juegos de mesa, cartas y puzles", "Board games, cards and puzzles"], texto: ["Filtra por tipo, precio, marca y tienda.", "Filter by type, price, brand and shop."], q: "juegos de mesa", filtro: REBAJADOS, amazon: ["Ver juegos de mesa en Amazon", "Board games on Amazon"] },
+  videojuegos: { nombre: ["Videojuegos", "Video games"], titulo: ["Videojuegos en oferta", "Video game deals"], texto: ["Juegos para PlayStation, Nintendo Switch, Xbox y PC. Filtra por plataforma, precio y tienda.", "Games for PlayStation, Nintendo Switch, Xbox and PC. Filter by platform, price and shop."], q: "videojuegos", filtro: REBAJADOS, amazon: ["Ver videojuegos en Amazon", "Video games on Amazon"] }
 };
 async function vOcio(k) {
   const o = OCIO[k], h1 = T(...o.titulo);
@@ -442,10 +442,12 @@ async function vOcio(k) {
   Object.keys(OCIO).forEach(v => { const a = link("", U("/ofertas") + "?ver=" + v, T(...OCIO[v].nombre)); if (v === k) a.setAttribute("aria-current", "page"); tabs.append(a) });
   const fr = el("div", "amz"); fr.append(el("b", "", T("¿Buscas más? Mira también en Amazon.", "Looking for more? Check Amazon too.")), amazon(o.q, o.filtro, T(...o.amazon)));
   const s = el("div", "sec"); s.append(cargando()); $v.append(tabs, fr, s);
-  const [d] = await Promise.all([json("/ocio.json"), extras()]);
-  const L = vigente(d) ? d.temas[k].map(x => prepara(x, d, x._c, x._r)) : [];
-  s.textContent = "";
-  s.append(L.length ? porTandas(L, tarjeta, el("div", "rej"), 24) : vacio(T("Ahora mismo no hay productos en este apartado.", "No products in this section right now.")));
+  const [datos] = await Promise.all([datosCategoria("ocio-" + k), extras()]);
+  s.remove();
+  if (!datos || !datos.n) { $v.append(vacio(T("Ahora mismo no hay productos en este apartado.", "No products in this section right now."))); return }
+  const subs = el("div", "chips"), L = listado(datos, { subs: datos.sub, cajaSub: subs });
+  $v.append(subs, L.nodo, el("p", "nota", T("Precios del " + fecha(datos.fecha) + "; pueden cambiar o agotarse. Enlaces de afiliado.", "Prices as of " + fecha(datos.fecha) + "; they may change or sell out. Affiliate links.")));
+  await L.inicia();
 }
 function ocio() {
   const d = el("div", "amz ocio"), g = el("div", "bts");
@@ -652,7 +654,8 @@ async function vFicha() {
     $v.append(vacio("", link("boton", U("/") + "?q=" + encodeURIComponent(q), T("Buscar parecidos", "Find similar products")))); return;
   }
   const cat = R && R.cats.find(c => c.id === x.c);
-  titula("", "", [[T("Categorías", "Categories"), U("/categorias")], cat ? [nombreCat(cat), U("/ofertas-" + cat.id)] : [x.b]]);
+  const tema = cs.startsWith("ocio-") && OCIO[cs.slice(5)];
+  titula("", "", tema ? [[T("Ofertas", "Deals"), U("/ofertas")], [T(...tema.nombre), U("/ofertas") + "?ver=" + cs.slice(5)]] : [[T("Categorías", "Categories"), U("/categorias")], cat ? [nombreCat(cat), U("/ofertas-" + cat.id)] : [x.b]]);
   $h.parentNode.hidden = false; $h.hidden = true;
   document.title = x.n + T(": precio", ": price") + " | UnBuenPrecio";
   const f = el("article", "ficha"), izq = el("div", "foto"), der = el("div");
