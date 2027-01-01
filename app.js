@@ -475,10 +475,17 @@ async function bolsaPortada() {
   return t && { fecha: t.fecha, dto: t.dto, dest: C ? C.destacados : [], dif: C ? C.items : [] };
 }
 const mezcla = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]] } return L };
-// n al azar, turnando categorías y tiendas, sin repetir lo ya puesto en otro bloque
+// n al azar, sin que una tienda o una categoría se lleve más de un tercio ni se repita lo de otro bloque. Nadie tiene
+// sitio fijo: con turnos por tienda, la única bajada de una tienda salía siempre.
 function sorteo(L, n, ya) {
-  const libre = mezcla(L.filter(x => x.i && !ya.has(x.l) && !ya.has(x.n) && !cruzada(x)));
-  const out = porTurnos(porTurnos(libre, x => x.t), x => x.c).slice(0, n); out.forEach(x => ya.add(x.l).add(x.n)); return out;
+  const tope = Math.ceil(n / 3), van = {}, out = [], resto = [];
+  const pon = x => { if (out.length < n && !ya.has(x.l) && !ya.has(x.n)) { out.push(x); ya.add(x.l).add(x.n) } };
+  mezcla(L.filter(x => x.i && !cruzada(x))).forEach(x => {
+    const t = "t " + x.t, c = "c " + x.c;
+    if (van[t] >= tope || van[c] >= tope) resto.push(x); else { const antes = out.length; pon(x); if (out.length > antes) { van[t] = (van[t] || 0) + 1; van[c] = (van[c] || 0) + 1 } }
+  });
+  resto.forEach(pon);
+  return out;
 }
 
 async function vPortada() {
