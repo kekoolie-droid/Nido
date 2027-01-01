@@ -719,8 +719,8 @@ async function vRebajas() {
   titula(null, null, [[T("Rebajas de enero", "January sales")]]);
   const chips = el("div", "chips");
   R.cats.filter(c => c.reb).sort((a, b) => b.reb - a.reb).forEach(c => { const a = link("", U("/ofertas-" + c.id) + "?dto=1", nombreCat(c)); a.append(el("small", "", num(c.reb))); chips.append(a) });
+  if (vigente(top)) $v.append(seccion(T("Las mayores rebajas", "Biggest reductions"), porTandas(top.dto, tarjeta, el("div", "rej"), 12)));
   $v.append(seccion(T(num(R.reb) + " productos rebajados", num(R.reb) + " products on sale"), chips));
-  if (vigente(top)) $v.append(seccion(T("Las mayores rebajas", "Biggest reductions"), porTandas(top.dto, tarjeta, el("div", "rej"), 24)));
 }
 
 (function () {

@@ -24,7 +24,9 @@
 .portada .top .bq{visibility:hidden}
 @media(max-width:860px){
  .top .w{padding-left:14px;padding-right:14px}
- .top .f1{flex-wrap:wrap;gap:8px 12px}
+ .top .f1{flex-wrap:wrap;gap:8px 8px}
+ .top .logo{font-size:1.05rem;gap:7px}
+ .top .acc{gap:9px;font-size:.84rem}
  .top .bq{order:3;flex-basis:100%}
  .portada .top .bq{display:none}
  .top .acc{margin-left:auto}
